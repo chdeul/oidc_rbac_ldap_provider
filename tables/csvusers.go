@@ -6,7 +6,7 @@ import (
 	"main/tools"
 )
 
-func userToStrings(user obj.User) []string {
+func userToStrings(user *obj.User) []string {
 	t := make([]string, 6)
 
 	// Order into .csv file
@@ -43,7 +43,7 @@ func ReadUsers(data any) []obj.User {
 	return users
 }
 
-func WriteUsers(users []obj.User, out any) error {
+func WriteUsers(users []*obj.User, out any) error {
 	tab := make([][]string, len(users)+1)
 	tab[0] = []string{"#nom complet", "mail", "identifiant", "password", "id", "roles titres"}
 	for i, user := range users {

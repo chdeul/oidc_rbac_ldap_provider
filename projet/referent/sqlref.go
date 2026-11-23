@@ -68,45 +68,45 @@ func (rf *RefSql) Close() {
 }
 
 // Methode d'interface
-func (rf *RefSql) SearchUser(id string) []obj.User {
+func (rf *RefSql) SearchUser(id string) []*obj.User {
 
 	// Rien à chercher : retourne vide
 	if id == "" {
 		return nil
 	}
 	rows, err := rf.conn.Query(rf.cfg.Directory.Users, id)
-	if err != nil {
+	if err != nil || rows.Err() != nil {
 		return nil
 	}
 	defer rows.Close()
 
-	result := []obj.User{}
+	result := []*obj.User{}
 	for rows.Next() {
 		var user obj.User
-		rows.Scan(&user.Uid, &user.Identifiant, &user.MotDePasse, &user.NomComplet, &user.AdresseMail)
-		result = append(result, user)
+		rows.Scan(&user.Uid, &user.Identifiant, &user.MotDePasse, &user.NomComplet, &user.AdresseMail, &user.Roles)
+		result = append(result, &user)
 	}
 	return result
 }
 
 // Methode d'interface
-func (rf *RefSql) SearchGroup(id string) []obj.User {
+func (rf *RefSql) SearchGroup(id string) []*obj.User {
 
 	// Rien à chercher : retourne vide
 	if id == "" {
 		return nil
 	}
 	rows, err := rf.conn.Query(rf.cfg.Directory.Group, id)
-	if err != nil {
+	if err != nil || rows.Err() != nil {
 		return nil
 	}
 	defer rows.Close()
 
-	result := []obj.User{}
+	result := []*obj.User{}
 	for rows.Next() {
 		var user obj.User
-		rows.Scan(&user.Uid, &user.Identifiant, &user.MotDePasse, &user.NomComplet, &user.AdresseMail)
-		result = append(result, user)
+		rows.Scan(&user.Uid, &user.Identifiant, &user.MotDePasse, &user.NomComplet, &user.AdresseMail, &user.Roles)
+		result = append(result, &user)
 	}
 	return result
 }

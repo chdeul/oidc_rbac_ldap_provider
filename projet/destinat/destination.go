@@ -1,8 +1,8 @@
 package destinat
 
 import (
-	"log"
 	obj "main/objets"
+	"main/tools"
 	"os"
 )
 
@@ -52,17 +52,21 @@ func DestFactory(destname string) Destination {
 	var err error
 	var dest Destination
 
-	switch destname {
+	typeCfg := findTypeCfg(destname)
+
+	switch typeCfg {
 	case "ldap":
 		dest, err = NewDestLdap() // done
-	case "sqldb":
-		dest, err = NewDestSql()
 	case "gitlab":
 		dest, err = NewDestGitlab() // done
 	case "mantis":
 		dest, err = NewDestMantis() // done
+	case "destsql":
+		dest, err = NewDestSql(destname) // done
+	//case "destapi":
+	//	dest, err = NewDestApi(destname) // done
 	default:
-		log.Println("Destination-progiciel non pris en charge : " + destname)
+		tools.Error("Unknown Destination %s", destname)
 	}
 	if err != nil {
 		os.Exit(-1)
@@ -85,4 +89,16 @@ func DestCloseAll(dest []Destination) {
 	for _, de := range dest {
 		de.Close()
 	}
+}
+
+// Catagory of dest configuration
+func findTypeCfg(name string) string {
+	if _, ok := tools.Cfg.Dest[name]; ok {
+		return name
+	} else if tools.Cfg.DestSql[name] != "" {
+		return "destsql"
+	} else if tools.Cfg.DestApi[name] != "" {
+		return "destapi"
+	}
+	return "unknown"
 }

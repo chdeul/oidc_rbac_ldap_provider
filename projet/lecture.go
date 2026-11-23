@@ -56,7 +56,7 @@ func LectureProjet(users []obj.Right) {
 				continue
 			}
 			// Trouvé
-			user := &users[0]
+			user := users[0]
 
 			// add role if
 			if referent.IntoEmails(ref, user, "external") {
@@ -98,7 +98,7 @@ func LectureProjet(users []obj.Right) {
 
 				switch up.Type[0] {
 				case 'G':
-					updateRights(projet, &user, dest, up.Tools)
+					updateRights(projet, user, dest, up.Tools)
 				}
 			}
 

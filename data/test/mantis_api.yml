@@ -1,0 +1,133 @@
+# destination : mantis api
+baseurl:  "http://localhost:8080/api/rest/"
+headauth: "2YlTDV80nt8ZQhleYfi_CLfoyLZ1gR1T"
+certfile: ""
+insecure: false
+# destination routes 
+routes:  
+  - source:
+      method: GET  # projectname -> projects
+      path : "projects?name={name}"  
+    target:
+    - method: GET
+      url: "projects"   
+      maparray: "projects"    
+      mapobject:
+        Pid: "id"
+        Identifiant: "name"
+        NomComplet: "name"
+        Description: "description"
+  - source:
+      # Mantis ne gère pas le pattern matching, recherche exacte 1 user uniquement
+      method: GET  # username -> users 
+      path : "users?ident={ident}"       
+    target:
+    - method: GET
+      url: "users/username/{ident}" 
+      maparray: "users"       
+      mapobject:
+        Uid: "id"
+        Identifiant: "name"
+        NomComplet: "real_name"
+        AdresseMail: "email"
+        Roles: "access_level.name"
+  - source:
+      method: POST  # create user -> uid
+      path : "user"    
+    target:
+    - method: POST
+      url: "users"  
+      body:
+        name: "{ident}"
+        real_name: "{fname}"
+        email: "{mail}"
+        access_level:
+          id: 10
+          name: "viewer"
+        password: "{passwd}"
+        enabled: true
+        protected: false   
+      mapobject:
+        Uid: "user.id"
+  - source:
+      method: PUT   # update user
+      path : "user"       
+    target:
+    - method: PATCH
+      url: "users/{uid}"  
+      body:
+        user:
+          name: "{ident}"
+          real_name: "{fname}"
+          email: "{mail}"
+          access_level:
+            id: 10
+            name: "viewer"
+          enabled: true
+          protected: false
+  - source:
+      method: DELETE  # delete user
+      path : "user"
+    target:
+    - method: DELETE
+      url: "users/{uid}"           
+  - source:
+      method: GET    # project -> users, roles
+      path : "project/users?name={name}" 
+    target:
+    - method: GET
+      url: "projects/{pid}/users"       
+      maparray: "users"       
+      mapobject:
+        Uid: "id"
+        Identifiant: "name"
+        NomComplet: "real_name"
+        AdresseMail: "email"
+        Roles: "access_level.name"
+  - source:
+      method: GET
+      path : "role?name={name}&ident={ident}"      # project  user -> role
+    target:
+    - method: GET
+      url: "projects/{pid}/users"       
+      mapobject:
+        Roles: "users.#(name=={ident}).access_level.name"
+  - source:
+      method: POST
+      path : "role"    # create project  user  : role
+    target:
+    - method: PUT
+      url: "projects/{pid}/users"       
+      body:
+        user:
+          name: "{ident}"
+        access_level:
+          name: "{role}"
+  - source:
+      method: PUT      # update  project  user :  role
+      path : "role"     
+    target:
+    - method: PUT
+      url: "projects/{pid}/users"       
+      body:
+        user:
+          name: "{ident}"
+        access_level:
+          name: "{role}"
+  - source: 
+      method: DELETE    # delete  project  user  
+      path : "role"      
+    target:
+    - method: DELETE
+      url: "projects/{pid}/users/{uid}"       
+      body:
+        user:
+          name: "{ident}"
+
+
+
+
+
+
+
+

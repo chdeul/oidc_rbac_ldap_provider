@@ -134,6 +134,8 @@ func applyParamsToBody(body map[string]any, params map[string]any) map[string]an
 			} else {
 				result[k] = data
 			}
+		} else if vm, ok := v.(map[string]any); ok {
+			result[k] = applyParamsToBody(vm, params)
 		} else {
 			result[k] = v
 		}
@@ -156,11 +158,11 @@ func applyParamsToString(urlPath string, params map[string]any, enc bool) string
 	return str
 }
 
-func mapResponse(raw []byte, maparray string, mapobject map[string]any) any {
+func mapResponse(raw []byte, maparray string, mapobject map[string]any, params map[string]any) any {
 
 	res := gjson.ParseBytes(raw)
 	if maparray == "" && !res.IsArray() {
-		return mapObject(res, mapobject)
+		return mapObject(res, mapobject, params)
 	}
 	var tab []gjson.Result
 	if maparray == "" {
@@ -171,13 +173,13 @@ func mapResponse(raw []byte, maparray string, mapobject map[string]any) any {
 	ret := make([]map[string]any, len(tab))
 	for i, obj := range tab {
 		// Extraie et reconstruit
-		ret[i] = mapObject(obj, mapobject)
+		ret[i] = mapObject(obj, mapobject, params)
 	}
 	return ret
 }
 
 // Transformation de la réponse en réponse json pour l'appelant
-func mapObject(obj gjson.Result, mapping map[string]any) map[string]any {
+func mapObject(obj gjson.Result, mapping map[string]any, params map[string]any) map[string]any {
 
 	// Extraie et reconstruit
 	ret := map[string]any{}
@@ -187,7 +189,8 @@ func mapObject(obj gjson.Result, mapping map[string]any) map[string]any {
 		if !ok {
 			v = jsonPath
 		} else {
-			o := obj.Get(sjp)
+			sjpv := applyParamsToString(sjp, params, false)
+			o := obj.Get(sjpv)
 			t := o.Type
 			switch t {
 			case gjson.False:
@@ -201,33 +204,12 @@ func mapObject(obj gjson.Result, mapping map[string]any) map[string]any {
 			case gjson.JSON:
 				v = o.Raw
 			default: // error
-				v = jsonPath
+				v = sjpv
 			}
 		}
 		ret[outKey] = v
 	}
 	return ret
-}
-
-// Transformation de la réponse en réponse json pour l'appelant
-func mapArray(raw []byte, mapping map[string]any) []map[string]any {
-
-	tab := gjson.ParseBytes(raw).Array()
-	tabres := make([]map[string]any, len(tab))
-	for i, obj := range tab {
-		// Extraie et reconstruit
-		result := map[string]any{}
-		for outKey, jsonPath := range mapping {
-			sjp, ok := jsonPath.(string)
-			if !ok {
-				result[outKey] = jsonPath
-			} else {
-				result[outKey] = obj.Get(sjp).Str
-			}
-		}
-		tabres[i] = result
-	}
-	return tabres
 }
 
 // Fait l'appel(s) REST désigné(s) avec conversion du résultat
@@ -304,7 +286,7 @@ func RestInputFct(cfg *RestInputConfig, method, path string, values map[string]a
 			}
 
 			// Transformer la réponse
-			mapped = mapResponse(rawResp, target.MapArray, target.MapObject)
+			mapped = mapResponse(rawResp, target.MapArray, target.MapObject, params)
 		}
 		// vers l'appelant
 		return mapped

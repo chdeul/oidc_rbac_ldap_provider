@@ -18,9 +18,9 @@ func testCsvUsers(t *testing.T) {
 
 	// ; separator
 	fn := "test.csv"
-	var tab []obj.User = make([]obj.User, 2)
-	tab[0] = *obj.NewUser("1", "aa", "%|\"'", "bb_b:", "ccc xxx", "")
-	tab[1] = *obj.NewUser("2", "aa%|\"'", "", "bb,b", "", "chef")
+	var tab []*obj.User = make([]*obj.User, 2)
+	tab[0] = obj.NewUser("1", "aa", "%|\"'", "bb_b:", "ccc xxx", "")
+	tab[1] = obj.NewUser("2", "aa%|\"'", "", "bb,b", "", "chef")
 	err := WriteUsers(tab, fn)
 	tools.TEcheck(t, err, "WriteUsers")
 

@@ -84,7 +84,7 @@ func (rf *RefLdap) Close() {
 }
 
 // Methode d'interface
-func (rf *RefLdap) SearchUser(id string) []obj.User {
+func (rf *RefLdap) SearchUser(id string) []*obj.User {
 
 	// Rien à chercher : retourne vide
 	if id == "" {
@@ -109,7 +109,7 @@ func (rf *RefLdap) SearchUser(id string) []obj.User {
 	}
 
 	// Get tables
-	ret := make([]obj.User, len(sr.Entries))
+	ret := make([]*obj.User, len(sr.Entries))
 	for i, entry := range sr.Entries {
 		tools.Check(len(entry.Attributes) == 6, "Ldap search att")
 		// Get essentials attributes
@@ -120,13 +120,13 @@ func (rf *RefLdap) SearchUser(id string) []obj.User {
 			AdresseMail: entry.GetAttributeValue(att[3]),
 			MotDePasse:  entry.GetAttributeValue(att[4]),
 			Roles:       entry.GetAttributeValue(att[5])}
-		ret[i] = user
+		ret[i] = &user
 	}
 	return ret
 }
 
 // Methode d'interface
-func (rf *RefLdap) SearchGroup(id string) []obj.User {
+func (rf *RefLdap) SearchGroup(id string) []*obj.User {
 
 	// Rien à chercher : retourne vide
 	if id == "" {
@@ -151,7 +151,7 @@ func (rf *RefLdap) SearchGroup(id string) []obj.User {
 		return nil
 	}
 	// Make users tables
-	ret := []obj.User{}
+	ret := []*obj.User{}
 	for _, entry := range sr.Entries {
 		// Members of a found group
 		members := entry.GetAttributeValues(rf.cfg.Directory.Group.Member)
@@ -162,7 +162,7 @@ func (rf *RefLdap) SearchGroup(id string) []obj.User {
 			user := getUser(rf.conn, mpath, att)
 			// If exist and not already in table
 			if user != nil && !contains(&ret, user.Identifiant) {
-				ret = append(ret, *user)
+				ret = append(ret, user)
 			}
 		}
 	}
@@ -199,7 +199,7 @@ func getUser(conn *ldap.Conn, dn string, att []string) *obj.User {
 }
 
 // Table of users contains this identifiant
-func contains(slice *[]obj.User, val string) bool {
+func contains(slice *[]*obj.User, val string) bool {
 	for _, item := range *slice {
 		if item.Identifiant == val {
 			return true

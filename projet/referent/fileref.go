@@ -50,7 +50,7 @@ func (rf *RefFile) Close() {
 }
 
 // Methode d'interface
-func (rf *RefFile) SearchUser(ident string) []obj.User {
+func (rf *RefFile) SearchUser(ident string) []*obj.User {
 
 	// Cas username exact recherché
 	if !strings.ContainsAny(ident, tools.MatchChars) {
@@ -61,7 +61,7 @@ func (rf *RefFile) SearchUser(ident string) []obj.User {
 		})
 		// Trouvé
 		if idx < rf.maxuser && rf.users[idx].Identifiant == ident {
-			return []obj.User{rf.users[idx]}
+			return []*obj.User{&rf.users[idx]}
 		}
 		return nil
 	}
@@ -69,11 +69,11 @@ func (rf *RefFile) SearchUser(ident string) []obj.User {
 	re := tools.InitMatch(ident)
 
 	// Recherche par pattern matching
-	tab := make([]obj.User, 0)
+	tab := make([]*obj.User, 0)
 	for _, u := range rf.users {
 		if tools.Match(re, u.Identifiant) {
 			u.MotDePasse = ""
-			tab = append(tab, u)
+			tab = append(tab, &u)
 		}
 	}
 	// Celui ou ceux trouvé
@@ -81,17 +81,17 @@ func (rf *RefFile) SearchUser(ident string) []obj.User {
 }
 
 // Methode d'interface
-func (rf *RefFile) SearchGroup(ident string) []obj.User {
+func (rf *RefFile) SearchGroup(ident string) []*obj.User {
 
 	// Regex de recherche % _ .*
 	re := tools.InitMatch(ident)
 
 	// Recherche par pattern matching
-	tab := make([]obj.User, 0)
+	tab := make([]*obj.User, 0)
 	for _, u := range rf.users {
 		if tools.Match(re, u.Roles) {
 			u.MotDePasse = ""
-			tab = append(tab, u)
+			tab = append(tab, &u)
 		}
 	}
 	// Ceux trouvés

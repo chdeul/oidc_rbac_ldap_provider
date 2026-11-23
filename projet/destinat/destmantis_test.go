@@ -15,5 +15,5 @@ func TestDestMantis(t *testing.T) {
 	tools.TEcheck(t, err, "NewDestMantis")
 	defer de.Close()
 
-	testDestination(t, de, "develper", "manager")
+	testDestination(t, de, "developer", "manager")
 }

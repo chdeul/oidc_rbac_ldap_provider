@@ -1,0 +1,111 @@
+# Destination : base sql Mantis 
+database:
+  driver:   "postgres"
+  host:     "localhost"
+  port:     "5432"
+  user:     "mantis"
+  password: "mantis"
+  dbname:   "mantis"
+# Destination requests 
+destination:
+  searchprojects: |  # projectname
+    SELECT  
+      id as Pid, 
+      name as Identifiant,
+      name as NomComplet,
+      description as Description
+    FROM public.mantis_project_table 
+    WHERE name like $1 AND enabled = true
+  searchusers: |     # username
+    SELECT 
+      id as Uid, 
+      username as Identifiant, 
+      password as MotDePasse, 
+      realname as NomComplet, 
+      email as AdresseMail
+    FROM public.mantis_user_table 
+    WHERE username like $1 AND enabled = true
+  createuser: |      # user -> uid
+    INSERT INTO public.mantis_user_table 
+      (username, password, realname, email, enabled, protected, access_level)
+      VALUES ( $1,$2,$3,$4,true,false,10 )
+      RETURNING id
+  updateuser: |      # user  
+    UPDATE public.mantis_user_table 
+    SET realname = $2, email = $3
+      WHERE username = $1 AND enabled = true
+  deleteuser: |      # user
+    DELETE FROM public.mantis_user_table
+      WHERE username = $1 
+  # or UPDATE public.mantis_user_table SET 
+  #    enabled = false   -- disable, but not delete user
+  #    WHERE username = $1 AND enabled = true
+  searchusersrole: |  # project
+    SELECT 
+      usr.id as Uid, 
+      usr.username as Identifiant, 
+      usr.realname as NomComplet, 
+      usr.email as AdresseMail, 
+      CASE acl.access_level 
+        WHEN 10 THEN 'viewer' 
+        WHEN 25 THEN 'reporter' 
+        WHEN 40 THEN 'updater' 
+        WHEN 55 THEN 'developer' 
+        WHEN 70 THEN 'manager' 
+        WHEN 90 THEN 'administrator' 
+        ELSE CONCAT('@', acl.access_level, '@') 
+      END as Roles 
+    FROM public.mantis_project_user_list_table as acl
+    INNER JOIN public.mantis_project_table as prj ON prj.id = project_id AND prj.name = $1 AND prj.enabled = true 
+    INNER JOIN public.mantis_user_table as usr ON usr.id = user_id AND usr.enabled = true   
+  getrole: |     # project  user
+    SELECT 
+      CASE acl.access_level 
+        WHEN 10 THEN 'viewer' 
+        WHEN 25 THEN 'reporter' 
+        WHEN 40 THEN 'updater' 
+        WHEN 55 THEN 'developer' 
+        WHEN 70 THEN 'manager' 
+        WHEN 90 THEN 'administrator' 
+        ELSE CONCAT('@', acl.access_level, '@') 
+      END as Roles 
+    FROM public.mantis_project_user_list_table as acl 
+    INNER JOIN public.mantis_project_table as prj ON prj.id = project_id AND prj.name = $1 AND prj.enabled = true 
+    INNER JOIN public.mantis_user_table as usr ON usr.id = user_id AND usr.username = $2 AND usr.enabled = true 
+  createrole: |   # project  user   role
+    INSERT INTO public.mantis_project_user_list_table 
+    ( project_id, user_id, access_level )
+    SELECT 
+      prj.id, usr.id,  
+      CASE $3 
+        WHEN 'viewer' THEN 10 
+        WHEN 'reporter' THEN 25 
+        WHEN 'updater' THEN 40 
+        WHEN 'developer' THEN 55 
+        WHEN 'manager' THEN 70 
+        WHEN 'administrator' THEN 90 
+        ELSE 0 
+      END
+    FROM public.mantis_project_table as prj 
+    INNER JOIN public.mantis_user_table as usr ON usr.username = $2 AND usr.enabled = true  
+    WHERE prj.name = $1 AND prj.enabled = true  
+  updaterole: |    # project  user   role
+    UPDATE public.mantis_project_user_list_table acl
+      SET access_level =  
+        CASE $3 
+          WHEN 'viewer' THEN 10 
+          WHEN 'reporter' THEN 25 
+          WHEN 'updater' THEN 40 
+          WHEN 'developer' THEN 55 
+          WHEN 'manager' THEN 70 
+          WHEN 'administrator' THEN 90 
+          ELSE 0 
+        END
+    FROM public.mantis_project_table as prj 
+    INNER JOIN public.mantis_user_table as usr ON usr.username = $2 AND usr.enabled = true   
+    WHERE prj.name = $1 AND prj.enabled = true AND acl.project_id = prj.id AND acl.user_id = usr.id 
+  deleterole: |    # project  user  
+    DELETE FROM public.mantis_project_user_list_table acl
+    USING public.mantis_project_table as prj 
+    INNER JOIN public.mantis_user_table as usr ON usr.username = $2  
+    WHERE acl.project_id = prj.id AND acl.user_id = usr.id AND prj.name = $1 AND prj.enabled = true 

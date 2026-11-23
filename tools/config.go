@@ -54,7 +54,9 @@ type Config struct {
 	}
 	Ref RefCfg
 
-	Dest map[string]DestCfg
+	Dest    map[string]DestCfg
+	DestSql map[string]string
+	DestApi map[string]string
 
 	WebUi struct {
 		Active      bool

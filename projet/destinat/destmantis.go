@@ -309,6 +309,9 @@ func (de *DestMantis) DeleteRole(prj *obj.Project, user *obj.User) error {
 			"pid": prj.Pid,
 			"uid": user.Uid,
 		}).
+		SetBody(map[string]any{
+			"user": map[string]string{"name": user.Identifiant},
+		}).
 		Delete(de.api + "/projects/{pid}/users/{uid}")
 
 	if err != nil {

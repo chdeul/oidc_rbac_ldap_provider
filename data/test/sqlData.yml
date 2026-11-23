@@ -10,6 +10,7 @@ directory:
     SELECT 
       id as Uid,
       ident as Identifiant, 
+      password as MotDePasse,
       name as NomComplet, 
       email as AdresseMail, 
       roles as Roles 
@@ -17,8 +18,9 @@ directory:
     WHERE ident like $1
   group: |
     SELECT 
-      uid as Uid,
+      id as Uid,
       ident as Identifiant, 
+      password as MotDePasse,
       name as NomComplet, 
       email as AdresseMail, 
       roles as Roles  

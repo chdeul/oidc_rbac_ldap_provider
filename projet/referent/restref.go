@@ -32,7 +32,7 @@ func (rf *RefRest) Close() {
 }
 
 // Methode d'interface
-func (rf *RefRest) SearchUser(id string) (table []obj.User) {
+func (rf *RefRest) SearchUser(id string) (table []*obj.User) {
 
 	// Rien à chercher : retourne vide
 	if id == "" {
@@ -50,11 +50,11 @@ func (rf *RefRest) SearchUser(id string) (table []obj.User) {
 	ret := interf.RestInputFct(rf.cfg, "GET", "users/"+id, nil)
 
 	// Conversion array of map[string]string to array of User
-	return convertToUsers(ret)
+	return obj.MapToUsers(ret)
 }
 
 // Methode d'interface
-func (rf *RefRest) SearchGroup(gr string) (table []obj.User) {
+func (rf *RefRest) SearchGroup(gr string) (table []*obj.User) {
 
 	// Rien à chercher : retourne vide
 	if gr == "" {
@@ -71,29 +71,5 @@ func (rf *RefRest) SearchGroup(gr string) (table []obj.User) {
 	ret := interf.RestInputFct(rf.cfg, "GET", "group/"+gr, nil)
 
 	// Conversion array of map[string]string to array of User
-	return convertToUsers(ret)
-}
-
-// Conversion de array of any/map[string]any/string to array of User
-func convertToUsers(ret any) []obj.User {
-
-	// Conversion array
-	tab := ret.([]any)
-
-	// Allocation Tableau résultat
-	result := make([]obj.User, len(tab))
-
-	// Chaque user trouvé ( en général 1 élément )
-	for i, t := range tab {
-		// Map des champs mappés de User
-		m := t.(map[string]any)
-		result[i].Uid = m["Uid"].(string)
-		result[i].Identifiant = m["Identifiant"].(string)
-		result[i].NomComplet = m["NomComplet"].(string)
-		result[i].AdresseMail = m["AdresseMail"].(string)
-		result[i].Roles = m["Roles"].(string)
-		// On ne remonte pas le MotDePasse éventuel
-	}
-	// Résultat de la fonction
-	return result
+	return obj.MapToUsers(ret)
 }

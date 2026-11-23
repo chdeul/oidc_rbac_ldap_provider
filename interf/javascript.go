@@ -20,6 +20,11 @@ func executeJsScript(filename string, input []byte) []byte {
 	// Set a Go json value into JS variable "input"
 	vm.Set("input", string(input))
 
+	// Set function to allow fmt log from js
+	vm.Set("tools_log", func(str string, args ...interface{}) {
+		tools.Log(str, args...)
+	})
+
 	// Execute JS custom code to parse input and produce computed result
 	result, err := vm.RunString(string(javascript))
 	if !tools.CheckError(err, "Javascript error %v", err) {

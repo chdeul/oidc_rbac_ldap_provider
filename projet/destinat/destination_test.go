@@ -42,6 +42,7 @@ func testDestination(t *testing.T, de Destination, role1, role2 string) {
 	// projects methods
 	prjs := de.SearchProjects("Mon_Projet")
 	tools.Tcheck(t, prjs, "search projects")
+	tools.Tcheck(t, prjs[0].Identifiant == "Mon_Projet", "search projects")
 
 	// roles methods
 	err = de.CreateRole(prjs[0], users[0], role1)
@@ -54,10 +55,15 @@ func testDestination(t *testing.T, de Destination, role1, role2 string) {
 	tools.Tcheck(t, role, "get role")
 	tools.Tcheck(t, role == role2, "get role")
 
+	urs := de.SearchUsersRole(prjs[0])
+	tools.Tcheck(t, urs, "get role")
+	tools.Tcheck(t, urs[0].Roles == role2, "get role")
+
 	err = de.DeleteRole(prjs[0], users[0])
 	tools.TEcheck(t, err, "delete role")
 
 	// Clean
 	err = de.DeleteUser(&cuser)
 	tools.TEcheck(t, err, "delete user")
+
 }

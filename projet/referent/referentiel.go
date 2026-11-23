@@ -13,10 +13,10 @@ type Referentiel interface {
 
 	// Recherche un utilisateur via son identifiant, ou une partie
 	// Retourne une table d'utilisateurs trouvés (un seul en général)
-	SearchUser(id string) []obj.User
+	SearchUser(id string) []*obj.User
 
 	// Retourne un groupe d'utilisateurs trouvés
-	SearchGroup(gr string) []obj.User
+	SearchGroup(gr string) []*obj.User
 
 	Close()
 }
@@ -56,14 +56,14 @@ func RefClose(ref Referentiel) {
 	ref.Close()
 }
 
-func SearchEmails(ref Referentiel, name string) []obj.User {
+func SearchEmails(ref Referentiel, name string) []*obj.User {
 
 	// S'il y a un filter de nom name dans la conf referentiel
 	for f, v := range tools.Cfg.Ref.Filters {
 		if f == name {
 
 			// Groupe à chercher
-			var tab []obj.User
+			var tab []*obj.User
 
 			// Matching suffixes
 			fils := strings.Split(v, "|")

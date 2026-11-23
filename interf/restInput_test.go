@@ -1,22 +1,12 @@
 package interf
 
 import (
-	"encoding/json"
 	obj "main/objets"
 	"main/tools"
 	"testing"
 )
 
 // Prerequis lancer une API REST ( ex: Mantis )
-
-func MapToStruct(m any) (obj.User, error) {
-	var v obj.User
-	b, err := json.Marshal(m)
-	if tools.CheckError(err) {
-		err = json.Unmarshal(b, &v)
-	}
-	return v, err
-}
 
 func TestRestInput(t *testing.T) {
 
@@ -30,11 +20,11 @@ func TestRestInput(t *testing.T) {
 	params["token"] = "2YlTDV80nt8ZQhleYfi_CLfoyLZ1gR1T"
 	ret := RestInputFct(&cfg, "GET", "test/1", params)
 	tools.Tcheck(t, ret, "RestInputFct failed %v", ret)
-	obj, err := MapToStruct(ret)
-	tools.TEcheck(t, err, "RestInputFct type failed")
-	tools.Tcheck(t, obj.Identifiant == "administrator")
-	tools.Tcheck(t, obj.Uid == "1")
-	tools.Tcheck(t, obj.Roles == "administrator")
+	obj1 := obj.MapToUser(ret)
+	tools.Tcheck(t, obj1, "RestInputFct type failed")
+	tools.Tcheck(t, obj1.Identifiant == "administrator")
+	tools.Tcheck(t, obj1.Uid == "1")
+	tools.Tcheck(t, obj1.Roles == "administrator")
 
 	// Test 2 : recup tableau d'objets
 	params = map[string]any{}
@@ -44,19 +34,19 @@ func TestRestInput(t *testing.T) {
 	obj2, ok2 := ret.([]map[string]any)
 	tools.Tcheck(t, ok2, "RestInputFct type failed")
 	tools.Tcheck(t, len(obj2) > 0, "RestInputFct type failed")
-	obj, err = MapToStruct(obj2[0])
-	tools.TEcheck(t, err, "RestInputFct type failed")
-	tools.Tcheck(t, obj.Identifiant == "administrator")
-	tools.Tcheck(t, obj.Uid == "1")
-	tools.Tcheck(t, obj.Roles == "administrateur")
+	obj1 = obj.MapToUser(obj2[0])
+	tools.Tcheck(t, obj1, "RestInputFct type failed")
+	tools.Tcheck(t, obj1.Identifiant == "administrator")
+	tools.Tcheck(t, obj1.Uid == "1")
+	tools.Tcheck(t, obj1.Roles == "administrateur")
 
 	// Test 3 : recup objet extrait en js
 	params = map[string]any{}
 	ret = RestInputFct(&cfg, "GET", "test3/test2?name=2", params)
 	tools.Tcheck(t, ret, "RestInputFct failed %v", ret)
-	obj, err = MapToStruct(ret)
-	tools.TEcheck(t, err, "RestInputFct type failed")
-	tools.Tcheck(t, obj.Identifiant == "administrator")
-	tools.Tcheck(t, obj.Uid == "1")
-	tools.Tcheck(t, obj.Roles == "90:administrateur")
+	obj1 = obj.MapToUser(ret)
+	tools.Tcheck(t, obj1, "RestInputFct type failed")
+	tools.Tcheck(t, obj1.Identifiant == "administrator")
+	tools.Tcheck(t, obj1.Uid == "1")
+	tools.Tcheck(t, obj1.Roles == "90:administrateur")
 }
