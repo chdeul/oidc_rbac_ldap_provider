@@ -113,6 +113,7 @@ func (de *DestGitlab) SearchProjects(projet string) []*obj.Project {
 		Path        string `json:"path_with_namespace"`
 		GPath       string `json:"full_path"`
 		Description string `json:"description"`
+		Visibilite  string `json:"visibility"`
 	}
 
 	// Chercher les groups d'abord
@@ -131,7 +132,7 @@ func (de *DestGitlab) SearchProjects(projet string) []*obj.Project {
 	var tab []*obj.Project
 	if resp.StatusCode() == 200 { // Search ok
 		for _, p := range result {
-			tab = append(tab, obj.NewProject(strconv.Itoa(p.Id), p.GPath, p.Name, p.Description))
+			tab = append(tab, obj.NewProject(strconv.Itoa(p.Id), p.GPath, p.Name, p.Description, p.Visibilite))
 		}
 	} else {
 
@@ -155,7 +156,7 @@ func (de *DestGitlab) SearchProjects(projet string) []*obj.Project {
 
 		// Conversion en Table rendue  ( .git for projects )
 		for _, p := range result {
-			tab = append(tab, obj.NewProject(strconv.Itoa(p.Id), p.Path+".git", p.Name, p.Description))
+			tab = append(tab, obj.NewProject(strconv.Itoa(p.Id), p.Path+".git", p.Name, p.Description, p.Visibilite))
 		}
 
 	} else {
@@ -164,6 +165,18 @@ func (de *DestGitlab) SearchProjects(projet string) []*obj.Project {
 		return nil
 	}
 	return tab
+}
+
+func (de *DestGitlab) CreateProject(prj *obj.Project) error {
+	return nil
+}
+
+func (de *DestGitlab) UpdateProject(prj *obj.Project) error {
+	return nil
+}
+
+func (de *DestGitlab) DeleteProject(prj *obj.Project) error {
+	return nil
 }
 
 // Methodes d'interface

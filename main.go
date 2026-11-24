@@ -5,10 +5,12 @@ import (
 	"crypto/tls"
 	"embed"
 	_ "embed"
+	"errors"
 	"io/fs"
 	"main/interf"
 	"main/openidc"
 	storage "main/openidc/Storage"
+	"main/projet/batchs"
 	"main/rest"
 	"main/tools"
 	"net/http"
@@ -38,9 +40,9 @@ func main() {
 
 	// ---- Batchs ----
 
-	// Traitements batchs, TODO cron  batchs
+	// Traitements batchs, every night
 	if tools.Cfg.Batch.Active {
-
+		batchs.Start()
 	}
 
 	// ---- Server OIDC  /oidc/*  ----
@@ -120,13 +122,13 @@ func main() {
 		if tools.Cfg.Server.Protocol == "https" {
 			// https : en production pour transfert mots de passe crypté
 			err := svr.ListenAndServeTLS(tools.Cfg.Server.CertFile, tools.Cfg.Server.KeyFile)
-			if err != nil {
+			if err != nil && !errors.Is(err, http.ErrServerClosed) {
 				tools.Fatal("TLS Server fail to start :  %v", err)
 			}
 		} else {
 			// Http pour test
 			err := svr.ListenAndServe()
-			if err != nil {
+			if err != nil && !errors.Is(err, http.ErrServerClosed) {
 				tools.Fatal("Server fail to start :  %v", err)
 			}
 		}
@@ -146,10 +148,14 @@ func detecterArret(svr *http.Server) {
 
 	tools.Info("Arrêt demandé...")
 
+	// On attend la fin des batchs éventuels
+	batchs.Stop()
+
 	// Timeout pour l'arrêt propre
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 
+	// Arrêt propre
 	if err := svr.Shutdown(ctx); err != nil {
 		tools.Fatal("Arrêt forcé: %v", err)
 	}

@@ -31,7 +31,8 @@ func LectureProjet(users []obj.Right) {
 		StoreCsvProject(users)
 	}
 	// Pour chaque utilisateur ou groupe déclaré (sauf entete)
-	for _, up := range users[1:] {
+	ud := users[1:]
+	for _, up := range ud {
 
 		// traitement
 		switch up.Type {
@@ -44,19 +45,19 @@ func LectureProjet(users []obj.Right) {
 			}
 
 			// Recherche l'utilisateur dans le référentiel
-			users := ref.SearchUser(up.Name)
+			urs := ref.SearchUser(up.Name)
 
 			// non trouvé ou non unique
-			if len(users) != 1 {
+			if len(urs) != 1 {
 				uniq := ""
-				if len(users) > 1 {
+				if len(urs) > 1 {
 					uniq = "non-unique"
 				}
 				tools.Error("Utilisateur non trouvé dans l'annuaire : %s %s", up.Name, uniq)
 				continue
 			}
 			// Trouvé
-			user := users[0]
+			user := urs[0]
 
 			// add role if
 			if referent.IntoEmails(ref, user, "external") {
@@ -76,20 +77,20 @@ func LectureProjet(users []obj.Right) {
 			}
 
 			// Groupe constitués sur filtrage email référentiel  !@internal.com, @societe.com
-			users := referent.SearchEmails(ref, up.Name)
+			urs := referent.SearchEmails(ref, up.Name)
 
 			// Sinon groupe de role: name
-			if users == nil {
+			if urs == nil {
 				// Recherche des utilisateurs de ce groupe dans le référentiel
-				users = ref.SearchGroup(up.Name)
+				urs = ref.SearchGroup(up.Name)
 			}
 			// Aucun trouvé
-			if len(users) == 0 {
+			if len(urs) == 0 {
 				tools.Warn("Groupe vide dans l'annuaire : %s", up.Name)
 				continue
 			}
 			// Chaque user du groupe
-			for _, user := range users {
+			for _, user := range urs {
 
 				// TODO add role if
 				//if referent.IntoEmails(ref,user,"external") {
@@ -106,19 +107,16 @@ func LectureProjet(users []obj.Right) {
 			tools.Error("Type dans projet inconnu %s", up.Type)
 		}
 	}
-	// TODO Liste des utilisateurs déclarés ( avec ceux des groupes )
-	//ud := users[1:]
-
 	// 2eme passe : Suppression ou Notification de droits non listés dans le projet
 	// Pour chaque outil destination
-	// for i, d := range dest {
+	for i, d := range dest {
 
-	// 	// Projet dans l'outil
-	// 	if projet[i] == nil {
-	// 		continue
-	// 	}
-	// 	removeRights(d, projet[i], ud)
-	// }
+		// Projet dans l'outil
+		if projet[i] == nil {
+			continue
+		}
+		removeRights(d, projet[i], ud)
+	}
 	// Note: Suppression utilisateur dans l'outil pas ici : par batch
 	// car peut avoir des droits sur un autre projet
 }
@@ -205,7 +203,6 @@ func updateRights(projet []*obj.Project, user *obj.User, dest []destinat.Destina
 
 }
 
-/*
 // Notifie, voire supprime des droits non déclarés
 func removeRights(d destinat.Destination, prj *obj.Project, users []obj.Right) {
 
@@ -215,7 +212,7 @@ func removeRights(d destinat.Destination, prj *obj.Project, users []obj.Right) {
 
 		// Pour chaque utilisateur ou groupe déclaré
 		found := false
-		for i, up := range users[1:] {
+		for i, up := range users {
 
 			if up.Type == "User" {
 
@@ -224,22 +221,26 @@ func removeRights(d destinat.Destination, prj *obj.Project, users []obj.Right) {
 				if found && up.Tools[i] == user.Roles {
 					break
 				}
-				// TODO droit updaté & déclassé : droit différent
-				//if found && up.Tools[i] > user.Roles {
-				//   warning
-				//}
+				// droit updaté & déclassé : droit différent
+				if found && up.Tools[i] > user.Roles {
+					//   warning
+				}
 			}
 			if up.Type == "Group" {
 				// Notifie les groupes et leurs roles non listés
-				// TODO droit group	non listé
+				// droit group	non listé
 			}
 		}
 		if !found {
-			// TODO utilisateur/droit ajouté manuellement : suppression/ajout droit éventuel,à proposer
+			// utilisateur/droit ajouté manuellement : suppression/ajout droit éventuel,à proposer
 			// si pas dans la liste ou sans droit  : warning, voire suppression droit
 			// d.DeleteRole(projet[i], user)
 		}
 	}
 
+	// Notifie les users avec droits plus fort que déclarés
+
+	// Notifie les projets avec trop de chefs de projets, administrateurs
+
+	// Utilisateur déclarés ou non disparu de l'annuaire de ref
 }
-*/

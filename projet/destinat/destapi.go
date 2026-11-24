@@ -87,6 +87,18 @@ func (de *DestApi) SearchProjects(projet string) []*obj.Project {
 	return nil
 }
 
+func (de *DestApi) CreateProject(prj *obj.Project) error {
+	return nil
+}
+
+func (de *DestApi) UpdateProject(prj *obj.Project) error {
+	return nil
+}
+
+func (de *DestApi) DeleteProject(prj *obj.Project) error {
+	return nil
+}
+
 //  users methodes
 
 func (de *DestApi) SearchUsers(ident string) []*obj.User {

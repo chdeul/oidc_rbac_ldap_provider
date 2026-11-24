@@ -137,6 +137,18 @@ func (de *DestSql) SearchProjects(projet string) []*obj.Project {
 	return result
 }
 
+func (de *DestSql) CreateProject(prj *obj.Project) error {
+	return nil
+}
+
+func (de *DestSql) UpdateProject(prj *obj.Project) error {
+	return nil
+}
+
+func (de *DestSql) DeleteProject(prj *obj.Project) error {
+	return nil
+}
+
 // TODO  sql users methodes
 
 func (de *DestSql) SearchUsers(ident string) []*obj.User {

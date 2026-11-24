@@ -9,11 +9,15 @@ import (
 // Interface des types de destinations gérés
 type Destination interface {
 
-	// TODO  *** Fonctions élémentaires
+	// Fonctions élémentaires
 	Name() string
+	Close()
 
 	// Search Project (or groups)
 	SearchProjects(projet string) []*obj.Project
+	CreateProject(prj *obj.Project) error
+	UpdateProject(prj *obj.Project) error
+	DeleteProject(prj *obj.Project) error
 
 	// Crud Users
 	SearchUsers(ident string) []*obj.User
@@ -21,23 +25,22 @@ type Destination interface {
 	UpdateUser(user *obj.User) error
 	DeleteUser(user *obj.User) error
 
+	// RBAC : Association Projet/Utilisateur -> Rôle
 	SearchUsersRole(prj *obj.Project) []*obj.User
 
-	// Crud Roles (RBAC : Association Projet/Utilisateur -> Rôle)
+	// Crud Roles
 	GetRole(prj *obj.Project, user *obj.User) string
 	CreateRole(prj *obj.Project, user *obj.User, role string) error
 	UpdateRole(prj *obj.Project, user *obj.User, role string) error
 	DeleteRole(prj *obj.Project, user *obj.User) error
-
-	Close()
 }
 
 // Construit des implementations de types de destinations  divers
-//   - openldap
-//   - rest api
-//   - gitlab
-//   - mantis
-//   - sql base
+//   - openldap ok
+//   - rest api ok
+//   - gitlab ok
+//   - mantis ok
+//   - sql base ok
 //   - alfresco
 //   - nexus
 //   - harbor
@@ -63,8 +66,8 @@ func DestFactory(destname string) Destination {
 		dest, err = NewDestMantis() // done
 	case "destsql":
 		dest, err = NewDestSql(destname) // done
-	//case "destapi":
-	//	dest, err = NewDestApi(destname) // done
+	case "destapi":
+		dest, err = NewDestApi(destname) // done
 	default:
 		tools.Error("Unknown Destination %s", destname)
 	}

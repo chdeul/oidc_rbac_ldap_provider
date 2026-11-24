@@ -39,7 +39,9 @@ type Config struct {
 	LogTime bool
 
 	Batch struct {
-		Active bool
+		Active      bool
+		HourTime    int
+		HoursPeriod int
 	}
 	Server struct {
 		Protocol    string
@@ -142,7 +144,7 @@ func LoadConfig(filepath string) {
 	err := LoadAnyConfig(filepath, &Cfg)
 	AssertError(err, "Load config fail %v", err)
 
-	// Normalisation des context path configuré  "/"" => ""   "/toto" => "/toto"
+	// Normalisation des context path configuré  "/" => ""   "/toto" => "/toto"
 	if Cfg.WebUi.ContextPath == "/" {
 		Cfg.WebUi.ContextPath = ""
 	}

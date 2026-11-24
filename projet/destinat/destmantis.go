@@ -103,6 +103,9 @@ func (de *DestMantis) SearchProjects(projet string) []*obj.Project {
 			Name        string `json:"name"`
 			Enabled     bool   `json:"enabled"`
 			Description string `json:"description"`
+			ViewState   struct {
+				Name string `json:"name"` // private ou public
+			} `json:"view_state"`
 		} `json:"projects"`
 	}
 
@@ -120,7 +123,7 @@ func (de *DestMantis) SearchProjects(projet string) []*obj.Project {
 	if resp.StatusCode() == 200 { // Search ok
 		for _, p := range result.Projects {
 			if p.Enabled && strings.Contains(p.Name, projet) {
-				tab = append(tab, obj.NewProject(strconv.Itoa(p.Id), p.Name, p.Name, p.Description))
+				tab = append(tab, obj.NewProject(strconv.Itoa(p.Id), p.Name, p.Name, p.Description, p.ViewState.Name))
 			}
 		}
 	} else {
@@ -128,6 +131,18 @@ func (de *DestMantis) SearchProjects(projet string) []*obj.Project {
 		return nil
 	}
 	return tab
+}
+
+func (de *DestMantis) CreateProject(prj *obj.Project) error {
+	return nil
+}
+
+func (de *DestMantis) UpdateProject(prj *obj.Project) error {
+	return nil
+}
+
+func (de *DestMantis) DeleteProject(prj *obj.Project) error {
+	return nil
 }
 
 // mantis users methodes

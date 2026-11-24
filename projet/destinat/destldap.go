@@ -121,10 +121,22 @@ func (de *DestLdap) SearchProjects(projet string) []*obj.Project {
 		// Pour le ldap, si le projet n'existe pas, on le créé automatiquement
 		err := bases.LdapAddGroup(de.ldap, projet, "Project group")
 		if err == nil {
-			prj = append(prj, obj.NewProject("", projet, projet, "Project group"))
+			prj = append(prj, obj.NewProject("", projet, projet, "Project group", "internal"))
 		}
 	}
 	return prj
+}
+
+func (de *DestLdap) CreateProject(prj *obj.Project) error {
+	return nil
+}
+
+func (de *DestLdap) UpdateProject(prj *obj.Project) error {
+	return nil
+}
+
+func (de *DestLdap) DeleteProject(prj *obj.Project) error {
+	return nil
 }
 
 // Ldap users methodes

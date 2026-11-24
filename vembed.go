@@ -36,7 +36,7 @@ func readFile(fic string) ([]byte, error) {
 		// lit le fichier embarqué dans le binaire à la compilation
 		return vues.ReadFile(fic)
 	}
-	// lit le disque ( relative to work sir where is index.html )
+	// lit le disque ( relative to work dir where is index.html )
 	return os.ReadFile(fic)
 }
 
@@ -93,7 +93,7 @@ func compress(html string) []byte {
 	return buf.Bytes()
 }
 
-// Traite le point d'entrée en html  ( "/" ou "/index.html")
+// Traite le point d'entrée en html ( "/" ou "/index.html")
 func ServeIndex(w http.ResponseWriter, r *http.Request) {
 
 	if r.URL.Path != "" && r.URL.Path != "index.html" {

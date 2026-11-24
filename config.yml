@@ -3,7 +3,9 @@ logging: Debug
 logtime: false
 
 batch:
-  active: false
+  active: true
+  hourtime: 1      # 01:00 at nigth
+  hoursperiod: 24  # every day - 24h
 
  # Http Service 
 server:

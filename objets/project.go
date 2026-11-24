@@ -5,10 +5,11 @@ type Project struct {
 	Identifiant string
 	NomComplet  string
 	Description string
+	Visibilite  string // public private internal
 }
 
-func NewProject(id, ident, nom, desc string) *Project {
-	return &Project{Pid: id, Identifiant: ident, NomComplet: nom, Description: desc}
+func NewProject(id, ident, nom, desc, visi string) *Project {
+	return &Project{Pid: id, Identifiant: ident, NomComplet: nom, Description: desc, Visibilite: visi}
 }
 
 func MapToProject(val any) *Project {
@@ -27,6 +28,9 @@ func MapToProject(val any) *Project {
 		}
 		if v, o := m["Description"].(string); o {
 			obj.Description = v
+		}
+		if v, o := m["Visibilite"].(string); o {
+			obj.Visibilite = v
 		}
 	}
 	return &obj

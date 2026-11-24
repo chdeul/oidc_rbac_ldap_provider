@@ -279,7 +279,7 @@ func LdapSearchGroups(conn any, pattern string) []*obj.Project {
 	ret := make([]*obj.Project, len(sr.Entries))
 	for i, gr := range sr.Entries {
 		nom := gr.GetAttributeValue("cn")
-		ret[i] = obj.NewProject("", nom, nom, gr.GetAttributeValue("description"))
+		ret[i] = obj.NewProject("", nom, nom, gr.GetAttributeValue("description"), "internal")
 	}
 	// Group cn list
 	return ret
