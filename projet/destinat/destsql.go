@@ -82,7 +82,7 @@ func (de *DestSql) Close() {
 	de.cfg = nil
 }
 
-// TODO  sql projects methodes
+// sql projects methodes
 
 func (de *DestSql) SearchUsersRole(prj *obj.Project) []*obj.User {
 
@@ -149,7 +149,7 @@ func (de *DestSql) DeleteProject(prj *obj.Project) error {
 	return nil
 }
 
-// TODO  sql users methodes
+// sql users methodes
 
 func (de *DestSql) SearchUsers(ident string) []*obj.User {
 
@@ -166,7 +166,7 @@ func (de *DestSql) SearchUsers(ident string) []*obj.User {
 	result := []*obj.User{}
 	for rows.Next() {
 		var user obj.User
-		err = rows.Scan(&user.Uid, &user.Identifiant, &user.MotDePasse, &user.NomComplet, &user.AdresseMail)
+		err = rows.Scan(&user.Uid, &user.Identifiant, &user.MotDePasse, &user.NomComplet, &user.AdresseMail, &user.Roles)
 		if !tools.CheckError(err, "Dest Sql row %v", err) {
 			return nil
 		}
@@ -225,7 +225,7 @@ func (de *DestSql) DeleteUser(user *obj.User) error {
 	return nil
 }
 
-// TODO Sql role methodes
+// Sql role methodes
 
 func (de *DestSql) GetRole(prj *obj.Project, user *obj.User) string {
 

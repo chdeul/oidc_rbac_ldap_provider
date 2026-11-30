@@ -90,7 +90,7 @@ func formManagement(w http.ResponseWriter, r *http.Request) {
 
 // We use the login UI and pass the (auth request) id
 func loginURLMaker(id string) string {
-	return tools.Cfg.Openidc.Server.SsoUiPath + tools.Cfg.Openidc.Server.FormLogin + "?requestId=" + id
+	return tools.Cfg.Server.UsedUrl + tools.Cfg.Openidc.Server.SsoUiPath + tools.Cfg.Openidc.Server.FormLogin + "?requestId=" + id
 }
 
 // We use the login UI and logout page
@@ -105,7 +105,7 @@ func logoutURLMaker() string {
 	}
 	// Logout url of sso
 	query := "?urls=" + url.QueryEscape(list)
-	return tools.Cfg.Openidc.Server.SsoUiPath + tools.Cfg.Openidc.Server.LogoutPath + query
+	return tools.Cfg.Server.UsedUrl + tools.Cfg.Openidc.Server.SsoUiPath + tools.Cfg.Openidc.Server.LogoutPath + query
 }
 
 // Enregistre les clients Oidc, dont moi même
@@ -161,7 +161,7 @@ func SetupServer(storage *storage.Storage) (*op.Provider, error) {
 	// Cree le serveur OIDC
 	var err error
 	path := tools.Cfg.Openidc.Server.ContextPath
-	providerPath := tools.Cfg.Server.BackUrl + path + "/"
+	providerPath := tools.Cfg.Server.UsedUrl + path + "/"
 	provider, err = op.NewProvider(config, store, op.StaticIssuer(providerPath), op.WithAllowInsecure())
 	if err != nil {
 		panic(err)

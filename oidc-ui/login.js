@@ -127,7 +127,7 @@ function valider() {
             return false
         }
         // Mot de passe taille
-        if ( mdp.length < 8) {
+        if ( mdp.length < 6) {
             err.innerText = "Veuillez saisir un mot de passe ou token valide (trop court) !"
             return false
         }

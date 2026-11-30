@@ -1,0 +1,112 @@
+### Fichier de configuration - Agrements ###
+logging: Debug
+logtime: false
+
+batch:
+  active: true
+  hourtime: 1      # 01:00 at nigth
+  hoursperiod: 24  # every day - 24h
+
+ # Http Service 
+server:
+  listenip: 0.0.0.0
+  port: 8088   
+  protocol: http
+  #certfile: custom/server-chain.crt
+  #keyfile: custom/ server.key
+  usedurl: https://localhost:8443
+  tokensecret: MonPrecieux 
+  smtp:
+    ident: mailpit
+    password: chdeul
+    host:  localhost    # local mailpit
+    port:  1025
+    # note: Auth SMTP Plain on StartTLS
+
+# Référentiel - Annuaire d'entreprise
+ref:
+  type: file
+  path: data/users.csv
+  filters:
+    group_xxxx : "@xxxx.com|@xxxxzzzz.com" 
+    group_yyyy : "! @masociete.fr"
+
+# Destinations - Applications controlées
+dest:
+  ldap:
+    baseurl: ldap://localhost:389
+    identaccess: dc=ldap,dc=example,dc=org
+    tokenpasswd: admin123
+  nextcloud:
+    baseurl: "http://localhost:8040"
+    identaccess: /ocs/v2.php/
+    tokenpasswd: YWRtaW46QW9LVGYtZ3hrbTUteUd0RG8tU2JRcm0tRVpxeVo= # echo -n 'admin:app-passwd' | base64
+
+#  mantis:
+#    baseurl: "http://localhost:8080"
+#    identaccess: /api/rest
+#    tokenpasswd: 2YlTDV80nt8ZQhleYfi_CLfoyLZ1gR1T
+
+#    certfile: "custom/rootCA.pem"
+#    insecure: false
+
+# Interface d'administration
+webui:
+  active: true
+  contextpath: /agrem
+  cache: false   # Dev mode
+  login:
+    active: false        # else openidc client active 
+    agecookie: "43200"  # session or age in seconds 43200=12h
+
+# Openid connect
+openidc:
+  #
+  # Connect to SSO (myself or other)...
+  client:
+    active: true
+    issuer: https://localhost:8443/oidc # /.well-known/openid-configuration
+    ident: agrements
+    secret: amboise
+    loginpath: /client/login
+    callback: https://localhost:8443/client/callback
+    #postlogout: https://localhost/agrem/vue/home
+    frontlogout: https://localhost:8443/client/logout
+    scope: [ "openid", "profile", "email", "role" ]  
+    authmethod: query   # or fragment or form_post 
+    uidfield: sub       # or preferred_username
+    agecookie: session  # or age in seconds 43200=12h
+    createuser: false   # auto create user in ldap
+    rootca: custom/rootCA.pem
+  
+  # Serve as SSO oidc  on UsedUrl
+  server:
+    active: true
+    contextpath: /oidc        # sso api context
+    ssouipath: /oidc/ui       # sso ui context
+    formlogin : /login.html   # sso login page
+    logoutpath: /logout.html  # default si pas redirection spécifiée
+    
+    # Liste des clients autorisés à l'utiliser
+    registered:
+      - ident: agrements
+        secret: amboise
+        callback: https://localhost:8443/client/callback
+        #postlogout: https://localhost/agrem/vue/home
+        frontlogout: https://localhost:8443/client/logout
+      #- ident: gitlab
+      #  secret: MonPrecieux
+      #  callback : "https://localhost:8443/gitlab/users/auth/openid_connect/callback"
+      #  #postlogout: ""
+      #  frontlogout: https://localhost:8443/gitlab/users/sign_out
+      - ident: frontal
+        secret: lusseaux
+        callback : "https://localhost:8443/frontal/callback"
+        frontlogout : "https://localhost:8443/frontal/logout"
+      #  #postlogout: ""
+        
+# Oidc Managed scopes and claims :
+# scopes: openid, profile,  email,  role 
+# claims: Subject, Email, PreferredUsername, Name, Roles
+
+

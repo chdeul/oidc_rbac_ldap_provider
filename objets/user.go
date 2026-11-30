@@ -36,6 +36,10 @@ func MapToUser(val any) *User {
 		if v, o := m["Roles"].(string); o {
 			obj.Roles = v
 		}
+		// Cas api Rest generique
+		if v, o := m["Enabled"].(string); o && v == "false" {
+			obj.Roles = obj.Roles + ",disabled"
+		}
 		// On ne remonte pas le MotDePasse éventuel
 	}
 	return &obj

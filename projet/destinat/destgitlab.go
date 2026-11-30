@@ -359,7 +359,9 @@ func (de *DestGitlab) SearchUsers(ident string) []*obj.User {
 		Username string `json:"username"`
 		Name     string `json:"name"`
 		Email    string `json:"email"`
+		State    string `json:"state"`
 	}
+
 	// Chercher les utilisateurs  GET /users
 	resp, err := de.glab.R().
 		SetPathParams(map[string]string{
@@ -376,7 +378,12 @@ func (de *DestGitlab) SearchUsers(ident string) []*obj.User {
 		// Conversion en Table rendue
 		tab := make([]*obj.User, len(result))
 		for i, p := range result {
-			tab[i] = obj.NewUser(strconv.Itoa(p.Id), p.Username, "", p.Name, p.Email, "")
+			roles := ""
+			// roles = disabled si inactif
+			if p.State == "blocked" {
+				roles = "disabled"
+			}
+			tab[i] = obj.NewUser(strconv.Itoa(p.Id), p.Username, "", p.Name, p.Email, roles)
 		}
 		return tab
 	}
@@ -432,6 +439,7 @@ func (de *DestGitlab) UpdateUser(user *obj.User) error {
 			"username": user.Identifiant,
 			"name":     user.NomComplet,
 			"email":    user.AdresseMail,
+			"state":    "active",
 		}).
 		Put(de.api + "/users/{id}")
 

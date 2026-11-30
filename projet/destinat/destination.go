@@ -41,6 +41,7 @@ type Destination interface {
 //   - gitlab ok
 //   - mantis ok
 //   - sql base ok
+//   - nextcloud
 //   - alfresco
 //   - nexus
 //   - harbor
@@ -64,6 +65,8 @@ func DestFactory(destname string) Destination {
 		dest, err = NewDestGitlab() // done
 	case "mantis":
 		dest, err = NewDestMantis() // done
+	case "nextcloud":
+		dest, err = NewDestNextCloud() // in progress
 	case "destsql":
 		dest, err = NewDestSql(destname) // done
 	case "destapi":

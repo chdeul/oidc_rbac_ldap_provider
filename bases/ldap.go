@@ -245,7 +245,8 @@ func LdapUpdateUser(conn any, user *obj.User) error {
 	if user.Roles != "" {
 		modifyRequest.Replace("title", []string{user.Roles})
 	} else {
-		// TODO reset title ?
+		// reset title
+		modifyRequest.Delete("title", nil)
 	}
 	// Modify attributes
 	err := l.Modify(modifyRequest)

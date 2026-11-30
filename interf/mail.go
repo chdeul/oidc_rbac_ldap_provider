@@ -17,35 +17,27 @@ import (
 var tlsConfig *tls.Config
 var svrConfig *tools.SmtpCfg
 
-// TODO Certificat propre éventuel à configurer
-
 // Fait une seule fois à l'init de l'application
 func SetupSmtp(cfg *tools.SmtpCfg) {
 
 	svrConfig = cfg
 
-	// Charger le certificat racine (CA) dans un pool
-	pool := x509.NewCertPool()
-	caCert, err := os.ReadFile("/etc/pki/myca/rootCA.pem")
-	if err != nil {
-		tools.Fatal("Certificat racine non trouvé", err)
-	}
-	if !pool.AppendCertsFromPEM(caCert) {
-		tools.Fatal("impossible d'ajouter le CA racine au pool")
-	}
-	caCert, err = os.ReadFile("/etc/pki/myca/intermediate.pem")
-	if err != nil {
-		tools.Fatal("Certificat intermédiaire non trouvé", err)
-	}
-	if !pool.AppendCertsFromPEM(caCert) {
-		tools.Fatal("impossible d'ajouter le CA intermédiaire au pool")
-	}
-	// TLS config
-	tlsConfig = &tls.Config{
-		RootCAs:            pool,
-		InsecureSkipVerify: false,
-		ServerName:         svrConfig.Host,
-		MinVersion:         tls.VersionTLS12,
+	if svrConfig.CertFile != "" {
+		// Charger le certificat racine (CA) dans un pool
+		pool := x509.NewCertPool()
+		caCert, err := os.ReadFile(tools.CfgFilename(svrConfig.CertFile))
+		if tools.CheckError(err, "Certificat racine non trouvé %v", err) {
+			if !pool.AppendCertsFromPEM(caCert) {
+				tools.Error("impossible d'ajouter le CA racine au pool")
+			}
+		}
+		// TLS config
+		tlsConfig = &tls.Config{
+			RootCAs:            pool,
+			InsecureSkipVerify: svrConfig.Insecure,
+			ServerName:         svrConfig.Host,
+			MinVersion:         tls.VersionTLS12,
+		}
 	}
 }
 

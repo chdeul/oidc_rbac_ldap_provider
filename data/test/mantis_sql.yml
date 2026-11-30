@@ -22,9 +22,13 @@ destination:
       username as Identifiant, 
       password as MotDePasse, 
       realname as NomComplet, 
-      email as AdresseMail
+      email as AdresseMail,
+      CASE enabled
+        WHEN true THEN ''
+        WHEN false THEN 'disabled'
+      END AS Roles
     FROM public.mantis_user_table 
-    WHERE username like $1 AND enabled = true
+    WHERE username like $1 
   createuser: |      # user -> uid
     INSERT INTO public.mantis_user_table 
       (username, password, realname, email, enabled, protected, access_level)
@@ -32,15 +36,15 @@ destination:
       RETURNING id
   updateuser: |      # user  
     UPDATE public.mantis_user_table 
-    SET realname = $2, email = $3
-      WHERE username = $1 AND enabled = true
+    SET realname = $2, email = $3, enabled = true
+      WHERE username = $1 
   deleteuser: |      # user
     DELETE FROM public.mantis_user_table
       WHERE username = $1 
   # or UPDATE public.mantis_user_table SET 
   #    enabled = false   -- disable, but not delete user
   #    WHERE username = $1 AND enabled = true
-  searchusersrole: |  # project
+  searchusersrole: |  # project   # TODO enleve les users avec roles global
     SELECT 
       usr.id as Uid, 
       usr.username as Identifiant, 

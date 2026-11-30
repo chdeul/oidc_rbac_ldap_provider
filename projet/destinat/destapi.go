@@ -102,6 +102,7 @@ func (de *DestApi) DeleteProject(prj *obj.Project) error {
 //  users methodes
 
 func (de *DestApi) SearchUsers(ident string) []*obj.User {
+
 	// Appel rest
 	ret := interf.RestInputFct(de.cfg, http.MethodGet, "users?ident="+ident, nil)
 	if tools.Check(ret, "Rest Api SearchUsers call") {
@@ -113,6 +114,7 @@ func (de *DestApi) SearchUsers(ident string) []*obj.User {
 }
 
 func (de *DestApi) CreateUser(user *obj.User) error {
+
 	// Appel rest
 	var params map[string]any
 	params = make(map[string]any, 6)
@@ -134,6 +136,7 @@ func (de *DestApi) CreateUser(user *obj.User) error {
 }
 
 func (de *DestApi) UpdateUser(user *obj.User) error {
+
 	// Appel rest
 	var params map[string]any
 	params = make(map[string]any, 6)
@@ -151,6 +154,7 @@ func (de *DestApi) UpdateUser(user *obj.User) error {
 }
 
 func (de *DestApi) DeleteUser(user *obj.User) error {
+
 	// Appel rest
 	var params map[string]any
 	params = make(map[string]any, 6)
@@ -170,6 +174,7 @@ func (de *DestApi) DeleteUser(user *obj.User) error {
 // role methodes
 
 func (de *DestApi) GetRole(prj *obj.Project, user *obj.User) string {
+
 	// Appel rest
 	var params map[string]any
 	params = make(map[string]any, 2)
@@ -186,6 +191,7 @@ func (de *DestApi) GetRole(prj *obj.Project, user *obj.User) string {
 }
 
 func (de *DestApi) CreateRole(prj *obj.Project, user *obj.User, role string) error {
+
 	// Appel rest
 	var params map[string]any
 	params = make(map[string]any, 5)
@@ -202,6 +208,7 @@ func (de *DestApi) CreateRole(prj *obj.Project, user *obj.User, role string) err
 }
 
 func (de *DestApi) UpdateRole(prj *obj.Project, user *obj.User, role string) error {
+
 	// Appel rest
 	var params map[string]any
 	params = make(map[string]any, 5)
@@ -219,6 +226,7 @@ func (de *DestApi) UpdateRole(prj *obj.Project, user *obj.User, role string) err
 }
 
 func (de *DestApi) DeleteRole(prj *obj.Project, user *obj.User) error {
+
 	// Appel rest
 	var params map[string]any
 	params = make(map[string]any, 4)

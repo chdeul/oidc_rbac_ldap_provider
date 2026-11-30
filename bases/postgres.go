@@ -15,7 +15,7 @@ import (
 // TODO  config Pool of connections
 
 // Add trigger on table change, to be notified as replacement for webhook
-func addTrigger(db *sql.DB, psqlInfo string, tableName string) {
+func addTrigger(db *sql.DB, tableName string) {
 
 	install := fmt.Sprintf(`
 	CREATE OR REPLACE FUNCTION notify_%s()
@@ -44,10 +44,10 @@ func addTrigger(db *sql.DB, psqlInfo string, tableName string) {
 	tools.CheckError(err, "Cannot set postgresql trigger : %v", err)
 }
 
-func waitTrigger(psqlInfo string, tableName string) {
+func waitTrigger(tableName string) {
 
 	// Create a new listener
-	listener := pq.NewListener(psqlInfo, 10*time.Second, time.Minute,
+	listener := pq.NewListener(tableName, 10*time.Second, time.Minute,
 		func(ev pq.ListenerEventType, err error) {
 			tools.CheckError(err, "Postgresql Listener error: %v", err)
 		})

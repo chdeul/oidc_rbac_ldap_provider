@@ -38,7 +38,7 @@ func TestOidcClient(t *testing.T) {
 	}
 
 	// Func to test ( see config.yml )
-	OpClient()
+	opClient()
 
 	// Déclenche le test dans 1 s
 	time.AfterFunc(1*time.Second, func() {

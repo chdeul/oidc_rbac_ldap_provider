@@ -56,9 +56,9 @@ func TestTrigger(t *testing.T) {
 	tools.TEcheck(t, err, "Open")
 	defer db.Close()
 
-	addTrigger(db, psqlInfo, "mantis_user_table")
+	addTrigger(db, "mantis_user_table")
 
-	waitTrigger(psqlInfo, "mantis_user_table")
+	waitTrigger("mantis_user_table")
 
 	row := db.QueryRow("insert into mantis_user_table(username, password, realname, email) values('xxx', 'ppp','X Xxx', 'xxx@xxx.xx') returning id")
 	var userid int

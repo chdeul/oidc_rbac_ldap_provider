@@ -79,6 +79,9 @@ func (de *DestMantis) SearchUsersRole(prj *obj.Project) []*obj.User {
 		tools.Error("Role utilisateurs mantis %s", resp.String())
 		return nil
 	}
+
+	// TODO : Enlever les users avec droits par défaut ?
+
 	tab := make([]*obj.User, len(result.Users))
 	for i, r := range result.Users {
 		u := new(obj.User)
@@ -156,6 +159,7 @@ func (de *DestMantis) SearchUsers(ident string) []*obj.User {
 			Name     string `json:"name"`
 			RealName string `json:"real_name"`
 			Email    string `json:"email"`
+			Enabled  bool   `json:"enabled"`
 			Level    struct {
 				Name string `json:"name"`
 			} `json:"access_level"`
@@ -176,7 +180,12 @@ func (de *DestMantis) SearchUsers(ident string) []*obj.User {
 	var tab []*obj.User
 	if resp.StatusCode() == 200 { // Search ok
 		for _, p := range result.Users {
-			tab = append(tab, obj.NewUser(strconv.Itoa(p.Id), p.Name, "", p.RealName, p.Email, p.Level.Name))
+			// disabled si inactif
+			roles := p.Level.Name
+			if !p.Enabled {
+				roles = roles + ",disabled"
+			}
+			tab = append(tab, obj.NewUser(strconv.Itoa(p.Id), p.Name, "", p.RealName, p.Email, roles))
 		}
 	} else {
 		tools.Debug("Recherche utilisateur mantis %d", resp.StatusCode())

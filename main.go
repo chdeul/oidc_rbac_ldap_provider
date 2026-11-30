@@ -29,9 +29,6 @@ func main() {
 	// ---- Initialisations générales ----
 	tools.Info("Début Agréments")
 
-	// TODO Internationnalisation English
-	// time.LoadLocation("Europe/Paris")
-
 	// Initialisation  Config ( relative to env WORKSPACE_DIR )
 	tools.LoadConfig("config.yml")
 
@@ -100,11 +97,7 @@ func main() {
 
 	// ---- Client OIDC  /client/login /client/callback (oidc login & logout ) ----
 	if tools.Cfg.Openidc.Client.Active {
-		time.AfterFunc(1*time.Second, func() {
-
-			// -----  Enregistré 1 s apres le démarrage server oidc
-			openidc.OpClient()
-		})
+		openidc.InitAuth()
 	}
 
 	// ---- Start composite http Server  : Oidc Server,  Oidc-UI,  Oidc Client,  Web-Ui ----
@@ -142,7 +135,7 @@ func detecterArret(svr *http.Server) {
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt)
 
-	tools.Info("Serveur web prêt : %s", tools.Cfg.Server.BackUrl)
+	tools.Info("Serveur web prêt : %s", tools.Cfg.Server.UsedUrl)
 
 	<-stop // On attend le signal
 

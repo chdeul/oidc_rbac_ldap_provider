@@ -50,7 +50,6 @@ type Config struct {
 		CertFile    string
 		KeyFile     string
 		UsedUrl     string
-		BackUrl     string
 		TokenSecret string
 		Smtp        SmtpCfg
 	}
@@ -114,7 +113,8 @@ var Wsd string // env WORKSPACE_DIR
 // init Workspace Dir
 func init() {
 	Wsd = os.Getenv("WORKSPACE_DIR")
-	if !Check(Wsd, "env WORKSPACE_DIR undefined") {
+	if Wsd == "" {
+		Warn("env WORKSPACE_DIR undefined, default: ./")
 		Wsd = "."
 	}
 }

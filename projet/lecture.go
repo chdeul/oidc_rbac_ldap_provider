@@ -5,6 +5,7 @@ import (
 	"main/projet/destinat"
 	"main/projet/referent"
 	"main/tools"
+	"strings"
 )
 
 func LectureProjet(users []obj.Right) {
@@ -41,6 +42,10 @@ func LectureProjet(users []obj.Right) {
 
 			// Verifier syntaxe des identifiants
 			if !tools.IsIdent(up.Name) {
+
+				// TODO  notifier ( email qui?   logs : comment où ?)
+
+				tools.Error("Identifiant Utilisateur incorrect : %s", up.Name)
 				continue
 			}
 
@@ -64,15 +69,14 @@ func LectureProjet(users []obj.Right) {
 				user.Roles += ",external"
 			}
 
-			switch up.Type[0] {
-			case 'U':
-				updateRights(projet, user, dest, up.Tools)
-			}
+			// Propage le rbac dans les outils
+			updateRights(projet, user, dest, up.Tools)
 
 		case "Group": // Déclare les groupes et leurs roles
 
 			// Verifier syntaxe des noms de groupe
 			if !tools.IsGroup(up.Name) {
+				tools.Error("Identifiant Groupe incorrect : %s", up.Name)
 				continue
 			}
 
@@ -92,33 +96,30 @@ func LectureProjet(users []obj.Right) {
 			// Chaque user du groupe
 			for _, user := range urs {
 
-				// TODO add role if
-				//if referent.IntoEmails(ref,user,"external") {
-				//	user.Roles += ",external"
-				//}
-
-				switch up.Type[0] {
-				case 'G':
-					updateRights(projet, user, dest, up.Tools)
+				// add role if
+				if referent.IntoEmails(ref, user, "external") {
+					user.Roles += ",external"
 				}
+
+				// Propage le rbac dans les outils
+				updateRights(projet, user, dest, up.Tools)
 			}
 
 		default:
 			tools.Error("Type dans projet inconnu %s", up.Type)
 		}
 	}
-	// 2eme passe : Suppression ou Notification de droits non listés dans le projet
-	// Pour chaque outil destination
+	// 2eme passe : Pour chaque outil destination
 	for i, d := range dest {
 
 		// Projet dans l'outil
 		if projet[i] == nil {
 			continue
 		}
+		// Suppression ou Notification de droits non listés dans le projet
 		removeRights(d, projet[i], ud)
 	}
-	// Note: Suppression utilisateur dans l'outil pas ici : par batch
-	// car peut avoir des droits sur un autre projet
+	// Note: Suppression utilisateur : par batch
 }
 
 // Recherche le projet de nom donné dans chaque outil
@@ -175,8 +176,11 @@ func updateRights(projet []*obj.Project, user *obj.User, dest []destinat.Destina
 				// Trouvé ( avec l'id propre à l'outil )
 				userd = *(udl[0])
 
-				// et à mettre à jour si besoin
-				if userd.AdresseMail != user.AdresseMail || userd.NomComplet != user.NomComplet {
+				// Disabled -> Activer par un update
+				disabled := strings.Contains(userd.Roles, "disabled")
+
+				// et à mettre à jour si besoin   // TODO Disabled -> Activer
+				if userd.AdresseMail != user.AdresseMail || userd.NomComplet != user.NomComplet || disabled {
 					err := d.UpdateUser(user)
 					tools.CheckError(err, "Update User mail or name")
 					userd.AdresseMail = user.AdresseMail
