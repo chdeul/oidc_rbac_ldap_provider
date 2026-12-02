@@ -41,7 +41,7 @@
       // Start vuejs app
       app.mount('#app')
 
-     // Sur refresh navigateur, ou favoris ou openid connect : toute l'app recréée 
+      // Sur refresh navigateur, ou favoris ou openid connect : toute l'app recréée 
       const params = new URLSearchParams(window.location.search);
       if ( params && params.size > 0 ) {
           // Chercher query string  ? route=/vue/xxx & yyy=zzz...

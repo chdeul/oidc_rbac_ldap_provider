@@ -25,8 +25,11 @@
             // Appel serveur recup config
             myAxios.get("/config?login").then( (rep) => {
                 this.cfg = rep.data
-                if ( this.cfg.Oidc && !this.cfg.Form ) {
-                    window.location.replace( this.cfg.OidcPath )
+                if ( this.cfg.Oidc && !this.cfg.Form ) { 
+                    let path = this.cfg.OidcPath 
+                    let route = this.$route.query.route  
+                    if ( route ) path = path + "?redirect="+ContextPath+route
+                    window.location.replace( path )
                 }
             }).catch( (err) => {
                 this.erreur = "Le serveur ne répond pas !"

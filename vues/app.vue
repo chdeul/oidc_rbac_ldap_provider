@@ -17,9 +17,9 @@
         function(error) {
             // Non autorisé
             if (error.response && error.response.status === 401) {
-                if ( router.currentRoute.value.path !== "/vue/login" ) {
+                 if ( router.currentRoute.value.path !== "/vue/login" ) {
                   message( "Vous n'êtes pas autorisé à accéder à cette requête !" )
-                  router.push("/vue/login" )
+                  router.push( "/vue/login" )
                   return Promise.reject(error);
                 }
             }
@@ -122,7 +122,9 @@
             // Vérif si bien authentifié sur cette page
             if ( !this.$root.logged ) {
                 // se relogue pour cette page authentifiée
-                 router.push("/vue/login")
+                let route = this.$route.path
+                if ( route ) route = "?route=" + route  
+                router.push("/vue/login"+route)
             } else {
                 // Controle des droits sur cette page
                 if ( ! this.$root.profil ) router.push("/vue/error")
