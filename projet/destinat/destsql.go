@@ -26,8 +26,8 @@ type SqlConfig struct {
 	}
 	// Sql requests to do dest actions
 	Destination struct {
-		SearchProjects  string
-		SearchUsers     string
+		SearchProject   string
+		SearchUser      string
 		CreateUser      string
 		UpdateUser      string
 		DeleteUser      string
@@ -110,26 +110,29 @@ func (de *DestSql) SearchUsersRole(prj *obj.Project) []*obj.User {
 	return result
 }
 
-func (de *DestSql) SearchProjects(projet string) []*obj.Project {
+func (de *DestSql) SearchProject(projet string) *obj.Project {
 
 	// Rien à chercher : retourne vide
 	if projet == "" {
 		return nil
 	}
-	rows, err := de.conn.Query(de.cfg.Destination.SearchProjects, projet)
+	rows, err := de.conn.Query(de.cfg.Destination.SearchProject, projet)
 	if !tools.CheckError(err, "Dest Sql %v", err) {
 		return nil
 	}
 	defer rows.Close()
 
-	result := []*obj.Project{}
+	var result *obj.Project
 	for rows.Next() {
 		var prj obj.Project
 		err = rows.Scan(&prj.Pid, &prj.Identifiant, &prj.NomComplet, &prj.Description)
 		if !tools.CheckError(err, "Dest Sql row %v", err) {
 			return nil
 		}
-		result = append(result, &prj)
+		if tools.Check(result != nil, "Dest Sql next ") {
+			return nil
+		}
+		result = &prj
 	}
 	if !tools.CheckError(rows.Err(), "Dest Sql next %v", rows.Err()) {
 		return nil
@@ -151,26 +154,29 @@ func (de *DestSql) DeleteProject(prj *obj.Project) error {
 
 // sql users methodes
 
-func (de *DestSql) SearchUsers(ident string) []*obj.User {
+func (de *DestSql) SearchUser(ident string) *obj.User {
 
 	// Rien à chercher : retourne vide
 	if ident == "" {
 		return nil
 	}
-	rows, err := de.conn.Query(de.cfg.Destination.SearchUsers, ident)
+	rows, err := de.conn.Query(de.cfg.Destination.SearchUser, ident)
 	if !tools.CheckError(err, "Dest Sql %v", err) {
 		return nil
 	}
 	defer rows.Close()
 
-	result := []*obj.User{}
+	var result *obj.User
 	for rows.Next() {
 		var user obj.User
 		err = rows.Scan(&user.Uid, &user.Identifiant, &user.MotDePasse, &user.NomComplet, &user.AdresseMail, &user.Roles)
 		if !tools.CheckError(err, "Dest Sql row %v", err) {
 			return nil
 		}
-		result = append(result, &user)
+		if tools.Check(result != nil, "Dest Sql next ") {
+			return nil
+		}
+		result = &user
 	}
 	if !tools.CheckError(rows.Err(), "Dest Sql next %v", rows.Err()) {
 		return nil

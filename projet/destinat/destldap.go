@@ -114,7 +114,7 @@ func (de *DestLdap) DeleteRole(prj *obj.Project, user *obj.User) error {
 }
 
 // ldap projects methodes
-func (de *DestLdap) SearchProjects(projet string) []*obj.Project {
+func (de *DestLdap) SearchProject(projet string) *obj.Project {
 	// projet = group dans le ldap
 	prj := bases.LdapSearchGroups(de.ldap, projet)
 	if len(prj) == 0 {
@@ -124,7 +124,13 @@ func (de *DestLdap) SearchProjects(projet string) []*obj.Project {
 			prj = append(prj, obj.NewProject("", projet, projet, "Project group", "internal"))
 		}
 	}
-	return prj
+	// Retourne celui qui matche exactement
+	for _, p := range prj {
+		if p.Identifiant == projet {
+			return p
+		}
+	}
+	return nil
 }
 
 func (de *DestLdap) CreateProject(prj *obj.Project) error {
@@ -140,8 +146,15 @@ func (de *DestLdap) DeleteProject(prj *obj.Project) error {
 }
 
 // Ldap users methodes
-func (de *DestLdap) SearchUsers(id string) []*obj.User {
-	return bases.LdapSearch(de.ldap, id)
+func (de *DestLdap) SearchUser(id string) *obj.User {
+	tab := bases.LdapSearch(de.ldap, id)
+	if len(tab) == 0 {
+		return nil
+	}
+	if tools.Check(len(tab) > 1, "Search User") {
+		return nil
+	}
+	return tab[0]
 }
 
 func (de *DestLdap) CreateUser(user *obj.User) error {

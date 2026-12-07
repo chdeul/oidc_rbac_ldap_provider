@@ -130,11 +130,9 @@ func searchProjects(prjname string, dest []destinat.Destination) []*obj.Project 
 
 	// Pour chaque outil destination
 	for i, d := range dest {
-		p := d.SearchProjects(prjname)
-		if len(p) == 1 {
-			tab[i] = p[0]
-		} else if len(p) > 1 {
-			tools.Error("multiple projets trouvés pour %s dans %s", prjname, d.Name)
+		p := d.SearchProject(prjname)
+		if p != nil {
+			tab[i] = p
 		}
 	}
 	return tab
@@ -157,10 +155,10 @@ func updateRights(projet []*obj.Project, user *obj.User, dest []destinat.Destina
 
 			// Cherche l'utilisateur dans l'outil
 			var userd obj.User
-			udl := d.SearchUsers(user.Identifiant)
+			udl := d.SearchUser(user.Identifiant)
 
 			// Si non trouvé : le Crée
-			if len(udl) == 0 {
+			if udl == nil {
 
 				uid := user.Uid
 				err := d.CreateUser(user)
@@ -171,10 +169,10 @@ func updateRights(projet []*obj.Project, user *obj.User, dest []destinat.Destina
 				userd = *user
 				user.Uid = uid
 
-			} else if len(udl) == 1 {
+			} else {
 
 				// Trouvé ( avec l'id propre à l'outil )
-				userd = *(udl[0])
+				userd = *udl
 
 				// Disabled -> Activer par un update
 				disabled := strings.Contains(userd.Roles, "disabled")
@@ -186,9 +184,6 @@ func updateRights(projet []*obj.Project, user *obj.User, dest []destinat.Destina
 					userd.AdresseMail = user.AdresseMail
 					userd.NomComplet = user.NomComplet
 				}
-			} else {
-				tools.Error("utilisateur multiple %s dans %s", user.Identifiant, d.Name())
-				continue
 			}
 			// Créer ou modifier le role pour cet utilisateur et ce projet
 			role := d.GetRole(projet[i], &userd)

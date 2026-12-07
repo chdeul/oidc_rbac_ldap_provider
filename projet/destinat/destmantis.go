@@ -4,7 +4,6 @@ import (
 	obj "main/objets"
 	"main/tools"
 	"strconv"
-	"strings"
 
 	"resty.dev/v3"
 )
@@ -95,7 +94,7 @@ func (de *DestMantis) SearchUsersRole(prj *obj.Project) []*obj.User {
 	return tab
 }
 
-func (de *DestMantis) SearchProjects(projet string) []*obj.Project {
+func (de *DestMantis) SearchProject(projet string) *obj.Project {
 
 	// Chercher le projet à partir de son nom flou
 
@@ -122,18 +121,15 @@ func (de *DestMantis) SearchProjects(projet string) []*obj.Project {
 		return nil
 	}
 	// Match en Table rendue
-	var tab []*obj.Project
 	if resp.StatusCode() == 200 { // Search ok
 		for _, p := range result.Projects {
-			if p.Enabled && strings.Contains(p.Name, projet) {
-				tab = append(tab, obj.NewProject(strconv.Itoa(p.Id), p.Name, p.Name, p.Description, p.ViewState.Name))
+			if p.Enabled && p.Name == projet {
+				return obj.NewProject(strconv.Itoa(p.Id), p.Name, p.Name, p.Description, p.ViewState.Name)
 			}
 		}
-	} else {
-		tools.Error("Recherche projet mantis %s", resp.String())
-		return nil
 	}
-	return tab
+	// tools.Error("Recherche projet mantis %s", resp.String())
+	return nil
 }
 
 func (de *DestMantis) CreateProject(prj *obj.Project) error {
@@ -150,7 +146,7 @@ func (de *DestMantis) DeleteProject(prj *obj.Project) error {
 
 // mantis users methodes
 
-func (de *DestMantis) SearchUsers(ident string) []*obj.User {
+func (de *DestMantis) SearchUser(ident string) *obj.User {
 
 	// Table de la réponse
 	var result struct {
@@ -177,7 +173,7 @@ func (de *DestMantis) SearchUsers(ident string) []*obj.User {
 		return nil
 	}
 	// Conversion en Table de 1 rendue
-	var tab []*obj.User
+	var user *obj.User
 	if resp.StatusCode() == 200 { // Search ok
 		for _, p := range result.Users {
 			// disabled si inactif
@@ -185,13 +181,15 @@ func (de *DestMantis) SearchUsers(ident string) []*obj.User {
 			if !p.Enabled {
 				roles = roles + ",disabled"
 			}
-			tab = append(tab, obj.NewUser(strconv.Itoa(p.Id), p.Name, "", p.RealName, p.Email, roles))
+			if p.Name == ident {
+				user = obj.NewUser(strconv.Itoa(p.Id), p.Name, "", p.RealName, p.Email, roles)
+			}
 		}
 	} else {
 		tools.Debug("Recherche utilisateur mantis %d", resp.StatusCode())
 		return nil
 	}
-	return tab
+	return user
 }
 
 func (de *DestMantis) CreateUser(user *obj.User) error {

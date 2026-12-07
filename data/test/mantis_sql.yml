@@ -8,15 +8,15 @@ database:
   dbname:   "mantis"
 # Destination requests 
 destination:
-  searchprojects: |  # projectname
+  searchproject: |  # projectname
     SELECT  
       id as Pid, 
       name as Identifiant,
       name as NomComplet,
       description as Description
     FROM public.mantis_project_table 
-    WHERE name like $1 AND enabled = true
-  searchusers: |     # username
+    WHERE name = $1 AND enabled = true
+  searchuser: |     # username
     SELECT 
       id as Uid, 
       username as Identifiant, 
@@ -28,7 +28,7 @@ destination:
         WHEN false THEN 'disabled'
       END AS Roles
     FROM public.mantis_user_table 
-    WHERE username like $1 
+    WHERE username = $1 
   createuser: |      # user -> uid
     INSERT INTO public.mantis_user_table 
       (username, password, realname, email, enabled, protected, access_level)

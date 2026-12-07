@@ -67,7 +67,7 @@ func (de *DestApi) SearchUsersRole(prj *obj.Project) []*obj.User {
 	params = make(map[string]any, 1)
 	params["pid"] = prj.Pid
 	ret := interf.RestInputFct(de.cfg, http.MethodGet, "project/users?name="+prj.Identifiant, params)
-	if tools.Check(ret, "Rest Api SearchUsersRole call") {
+	if ret != nil {
 		// Conversion array of map[string]string to array of Project
 		table := obj.MapToUsers(ret)
 		return table
@@ -75,14 +75,13 @@ func (de *DestApi) SearchUsersRole(prj *obj.Project) []*obj.User {
 	return nil
 }
 
-func (de *DestApi) SearchProjects(projet string) []*obj.Project {
+func (de *DestApi) SearchProject(projet string) *obj.Project {
 
 	// Appel rest
-	ret := interf.RestInputFct(de.cfg, http.MethodGet, "projects?name="+projet, nil)
-	if tools.Check(ret, "Rest Api SearchProjects call") {
-		// Conversion array of map[string]string to array of Project
-		table := obj.MapToProjects(ret)
-		return table
+	ret := interf.RestInputFct(de.cfg, http.MethodGet, "project?name="+projet, nil)
+	if tools.Check(ret, "Rest Api SearchProject call") {
+		// Conversion array of map[string]string to  Project
+		return obj.MapToProject(ret)
 	}
 	return nil
 }
@@ -101,14 +100,13 @@ func (de *DestApi) DeleteProject(prj *obj.Project) error {
 
 //  users methodes
 
-func (de *DestApi) SearchUsers(ident string) []*obj.User {
+func (de *DestApi) SearchUser(ident string) *obj.User {
 
 	// Appel rest
 	ret := interf.RestInputFct(de.cfg, http.MethodGet, "users?ident="+ident, nil)
-	if tools.Check(ret, "Rest Api SearchUsers call") {
-		// Conversion array of map[string]string to array of Project
-		table := obj.MapToUsers(ret)
-		return table
+	if tools.Check(ret, "Rest Api SearchUser call") {
+		// Conversion array of map[string]string to User
+		return obj.MapToUser(ret)
 	}
 	return nil
 }

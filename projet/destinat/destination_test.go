@@ -25,45 +25,62 @@ func testDestination(t *testing.T, de Destination, role1, role2 string) {
 	err := de.CreateUser(&cuser)
 	tools.TEcheck(t, err, "create user")
 
-	users := de.SearchUsers("xxxxx") // 3 letters min, no pattern
-	tools.Tcheck(t, len(users) == 1, "search user")
-	tools.Tcheck(t, users[0].AdresseMail == "xx@xxx.fr", "search user")
+	user := de.SearchUser("xxxxx") // 3 letters min, no pattern
+	tools.Tcheck(t, user, "search user")
+	tools.Tcheck(t, user.AdresseMail == "xx@xxx.fr", "search user")
 
 	cuser.AdresseMail = "zz@xyz.fr"
 	cuser.NomComplet = "Z XYZ"
 	err = de.UpdateUser(&cuser)
 	tools.TEcheck(t, err, "update user")
 
-	users = de.SearchUsers("xxxxx") // 3 letters min, no pattern
-	tools.Tcheck(t, len(users) == 1, "search user")
-	tools.Tcheck(t, users[0].AdresseMail == "zz@xyz.fr", "update user")
-	tools.Tcheck(t, users[0].NomComplet == "Z XYZ", "update user")
+	user = de.SearchUser("xxxxx") // 3 letters min, no pattern
+	tools.Tcheck(t, user, "search user")
+	tools.Tcheck(t, user.AdresseMail == "zz@xyz.fr", "update user")
+	tools.Tcheck(t, user.NomComplet == "Z XYZ", "update user")
 
 	// projects methods
-	prjs := de.SearchProjects("Mon_Projet")
-	tools.Tcheck(t, prjs, "search projects")
-	tools.Tcheck(t, prjs[0].Identifiant == "Mon_Projet", "search projects")
+	cprj := obj.Project{Pid: "9", Identifiant: "Mon_Projet", Description: "C'est ton projet ..."}
+	err = de.CreateProject(&cprj)
+	tools.TEcheck(t, err, "create project")
+
+	prj := de.SearchProject("Mon_Projet")
+	tools.Tcheck(t, prj, "search project")
+	tools.Tcheck(t, prj.Visibilite == "public", "type visibilité")
+
+	prj.Description = "C'est mon projet !"
+	prj.Visibilite = "private"
+	err = de.UpdateProject(prj)
+	tools.TEcheck(t, err, "update project")
+
+	prj = de.SearchProject("Mon_Projet")
+	tools.Tcheck(t, prj, "search project")
+	tools.Tcheck(t, prj.Description == "C'est mon projet !", "search projects")
+	tools.Tcheck(t, prj.Visibilite == "private", "type visibilité")
 
 	// roles methods
-	err = de.CreateRole(prjs[0], users[0], role1)
+	err = de.CreateRole(prj, user, role1)
 	tools.TEcheck(t, err, "create role")
 
-	err = de.UpdateRole(prjs[0], users[0], role2)
+	err = de.UpdateRole(prj, user, role2)
 	tools.TEcheck(t, err, "update role")
 
-	role := de.GetRole(prjs[0], users[0])
+	role := de.GetRole(prj, user)
 	tools.Tcheck(t, role, "get role")
 	tools.Tcheck(t, role == role2, "get role")
 
-	urs := de.SearchUsersRole(prjs[0])
+	urs := de.SearchUsersRole(prj)
 	tools.Tcheck(t, urs, "get role")
 	tools.Tcheck(t, urs[0].Roles == role2, "get role")
 
-	err = de.DeleteRole(prjs[0], users[0])
+	err = de.DeleteRole(prj, user)
 	tools.TEcheck(t, err, "delete role")
 
 	// Clean
-	err = de.DeleteUser(&cuser)
+	err = de.DeleteUser(user)
 	tools.TEcheck(t, err, "delete user")
+
+	err = de.DeleteProject(prj)
+	tools.TEcheck(t, err, "delete project")
 
 }

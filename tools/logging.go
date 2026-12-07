@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"reflect"
 	"testing"
 )
 
@@ -151,7 +152,12 @@ func Check(val any, args ...any) bool {
 			return false
 		}
 	default: // empty array or nil object
-		if v == nil {
+		if val == nil {
+			showError(val, args...)
+			return false
+		}
+		rv := reflect.ValueOf(val)
+		if rv.Kind() == reflect.Slice && rv.Len() == 0 {
 			showError(val, args...)
 			return false
 		}

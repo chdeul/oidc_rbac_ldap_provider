@@ -102,7 +102,7 @@ func Level(role string) int {
 	}
 }
 
-func (de *DestGitlab) SearchProjects(projet string) []*obj.Project {
+func (de *DestGitlab) SearchProject(projet string) *obj.Project {
 
 	// Chercher le projet ou group  à partir de son nom flou
 
@@ -129,13 +129,14 @@ func (de *DestGitlab) SearchProjects(projet string) []*obj.Project {
 		return nil
 	}
 	// Conversion en Table rendue
-	var tab []*obj.Project
+	var prj *obj.Project
 	if resp.StatusCode() == 200 { // Search ok
 		for _, p := range result {
-			tab = append(tab, obj.NewProject(strconv.Itoa(p.Id), p.GPath, p.Name, p.Description, p.Visibilite))
+			if p.Name == projet {
+				prj = obj.NewProject(strconv.Itoa(p.Id), p.GPath, p.Name, p.Description, p.Visibilite)
+			}
 		}
 	} else {
-
 		tools.Error("Recherche groups gitlab %s", resp.String())
 		return nil
 	}
@@ -153,18 +154,17 @@ func (de *DestGitlab) SearchProjects(projet string) []*obj.Project {
 		return nil
 	}
 	if resp.StatusCode() == 200 { // Search ok
-
 		// Conversion en Table rendue  ( .git for projects )
 		for _, p := range result {
-			tab = append(tab, obj.NewProject(strconv.Itoa(p.Id), p.Path+".git", p.Name, p.Description, p.Visibilite))
+			if p.Name == projet {
+				prj = obj.NewProject(strconv.Itoa(p.Id), p.Path+".git", p.Name, p.Description, p.Visibilite)
+			}
 		}
-
 	} else {
-
 		tools.Error("Recherche projets gitlab %s", resp.String())
 		return nil
 	}
-	return tab
+	return prj
 }
 
 func (de *DestGitlab) CreateProject(prj *obj.Project) error {
@@ -351,7 +351,7 @@ func (de *DestGitlab) DeleteRole(prj *obj.Project, user *obj.User) error {
 
 // gitlab users methodes
 
-func (de *DestGitlab) SearchUsers(ident string) []*obj.User {
+func (de *DestGitlab) SearchUser(ident string) *obj.User {
 
 	// Table de la réponse gitlab
 	var result []struct {
@@ -375,17 +375,22 @@ func (de *DestGitlab) SearchUsers(ident string) []*obj.User {
 		return nil
 	}
 	if resp.StatusCode() == 200 { // Search ok
-		// Conversion en Table rendue
-		tab := make([]*obj.User, len(result))
-		for i, p := range result {
+		var user *obj.User
+		// Conversion en rendu
+		for _, p := range result {
 			roles := ""
 			// roles = disabled si inactif
 			if p.State == "blocked" {
 				roles = "disabled"
 			}
-			tab[i] = obj.NewUser(strconv.Itoa(p.Id), p.Username, "", p.Name, p.Email, roles)
+			if tools.Check(user != nil, "Recherche utilisateur gitlab") {
+				return nil
+			}
+			if p.Username == ident {
+				user = obj.NewUser(strconv.Itoa(p.Id), p.Username, "", p.Name, p.Email, roles)
+			}
 		}
-		return tab
+		return user
 	}
 	tools.Error("Recherche utilisateur gitlab %s", resp.String())
 	return nil

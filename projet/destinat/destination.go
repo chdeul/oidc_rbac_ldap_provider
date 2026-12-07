@@ -14,13 +14,13 @@ type Destination interface {
 	Close()
 
 	// Search Project (or groups)
-	SearchProjects(projet string) []*obj.Project
+	SearchProject(projet string) *obj.Project
 	CreateProject(prj *obj.Project) error
 	UpdateProject(prj *obj.Project) error
 	DeleteProject(prj *obj.Project) error
 
 	// Crud Users
-	SearchUsers(ident string) []*obj.User
+	SearchUser(ident string) *obj.User
 	CreateUser(user *obj.User) error
 	UpdateUser(user *obj.User) error
 	DeleteUser(user *obj.User) error

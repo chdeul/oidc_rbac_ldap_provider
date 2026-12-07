@@ -54,32 +54,24 @@ func apiOutilsRead(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if prj != "" {
-		tabp := app.SearchProjects(prj)
+		project = app.SearchProject(prj)
 		if usr == "" && rol == "" {
-			tools.Encode(w, tabp)
+			tools.Encode(w, project)
 			return
-		} else if len(tabp) == 0 {
+		} else if project == nil {
 			w.WriteHeader(http.StatusNoContent)
 			return
-		} else if len(tabp) > 1 {
-			w.WriteHeader(http.StatusNotAcceptable)
-			return
 		}
-		project = tabp[0]
 	}
 	if usr != "" {
-		tabu := app.SearchUsers(usr)
+		user := app.SearchUser(usr)
 		if prj == "" {
-			tools.Encode(w, tabu)
+			tools.Encode(w, user)
 			return
-		} else if len(tabu) == 0 {
+		} else if user == nil {
 			w.WriteHeader(http.StatusNoContent)
 			return
-		} else if len(tabu) > 1 {
-			w.WriteHeader(http.StatusNotAcceptable)
-			return
 		}
-		user = tabu[0]
 	}
 	if project == nil || user == nil {
 		w.WriteHeader(http.StatusNotAcceptable)
