@@ -41,7 +41,7 @@ func NewDestApi(tool string) (*DestApi, error) {
 			client.SetHeader("Authorization", cfgApi.HeadAuth)
 
 			// Trust cert if any
-			tools.RestyLoadTrustedCertFiles(client, cfgApi.CertFile, cfgApi.Insecure)
+			tools.RestyLoadTrustedCertFiles(client)
 
 			// Memorize configuration
 			dest := DestApi{name: tool, cfg: &cfgApi, mbt: client}
@@ -87,6 +87,7 @@ func (de *DestApi) SearchProject(projet string) *obj.Project {
 }
 
 func (de *DestApi) CreateProject(prj *obj.Project) error {
+	// TODO
 	return nil
 }
 

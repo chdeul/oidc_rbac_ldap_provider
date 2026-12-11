@@ -12,10 +12,12 @@ server:
   listenip: 0.0.0.0
   port: 8088   
   protocol: http
-  #certfile: custom/server-chain.crt
-  #keyfile: custom/ server.key
-  usedurl: https://pclocal
+  certfile: custom/server-chain.crt
+  #keyfile: custom/server.key
+  #usedurl: https://pc.local
   tokensecret: MonPrecieux 
+  rootca: custom/rootCA.pem
+  insecure: false
   smtp:
     ident: mailpit
     password: chdeul
@@ -34,21 +36,30 @@ ref:
 # Destinations - Applications controlées
 dest:
   ldap:
-    baseurl: ldap://localhost:389
-    identaccess: dc=ldap,dc=example,dc=org
-    tokenpasswd: admin123
+    baseurl: "ldap://localhost:389"
+    identaccess: "dc=ldap,dc=example,dc=org"
+    tokenpasswd: "admin123"
   nextcloud:
-    baseurl: "http://localhost:8040"
-    identaccess: /ocs/v2.php/
-    tokenpasswd: YWRtaW46QW9LVGYtZ3hrbTUteUd0RG8tU2JRcm0tRVpxeVo= # echo -n 'admin:app-passwd' | base64
-
+    baseurl: "https://pc.local/nextcloud"
+    identaccess: "/""
+    tokenpasswd: "Basic YWRtaW46Y2hkZXVs"  # echo -n 'admin:app-passwd' | base64
+  forgejo:
+    baseurl: "https://pc.local/forgejo"
+    identaccess: "/api/v1"
+    tokenpasswd: "557c39b155b13f064a7cbeea8bfb491c8874d3ac"
+  portainer:
+    baseurl: "https://pc.local/portainer/api"
+    identaccess: "admin"
+    tokenpasswd: "chdeul"
+ 
+#  gitlab:
+#    baseurl: "https://pc.local/gitlab"
+#    identaccess: "/api/v4"
+#    tokenpasswd: "glpat-h_cfBy2Pl0rgsyk4UCbN7G86MQp1OjEH.01.0w0efkzth" 
 #  mantis:
 #    baseurl: "http://localhost:8080"
 #    identaccess: /api/rest
-#    tokenpasswd: 2YlTDV80nt8ZQhleYfi_CLfoyLZ1gR1T
-
-#    certfile: "custom/rootCA.pem"
-#    insecure: false
+#    tokenpasswd: 2YlTDV80nt8ZQhleYfi_CLfoyLZ1gR1T 
 
 # Interface d'administration
 webui:
@@ -65,19 +76,18 @@ openidc:
   # Connect to SSO (myself or other)...
   client:
     active: true
-    issuer: https://pclocal/oidc # /.well-known/openid-configuration
+    issuer: https://pc.local/oidc # /.well-known/openid-configuration
     ident: agrements
     secret: amboise
     loginpath: /client/login
-    callback: https://pclocal/client/callback
+    callback: https://pc.local/client/callback
     #postlogout: https://localhost/agrem/vue/home
-    frontlogout: https://pclocal/client/logout
+    frontlogout: https://pc.local/client/logout
     scope: [ "openid", "profile", "email", "role" ]  
     authmethod: query   # or fragment or form_post 
     uidfield: sub       # or preferred_username
     agecookie: session  # or age in seconds 43200=12h
     createuser: false   # auto create user in ldap
-    rootca: custom/rootCA.pem
   
   # Serve as SSO oidc  on UsedUrl
   server:
@@ -91,18 +101,18 @@ openidc:
     registered:
       - ident: agrements
         secret: amboise
-        callback: https://pclocal/client/callback
+        callback: https://pc.local/client/callback
         #postlogout: https://localhost/agrem/vue/home
-        frontlogout: https://pclocal/client/logout
+        frontlogout: https://pc.local/client/logout
       #- ident: gitlab
       #  secret: MonPrecieux
-      #  callback : "https://pclocal/gitlab/users/auth/openid_connect/callback"
+      #  callback : "https://pc.local/gitlab/users/auth/openid_connect/callback"
       #  #postlogout: ""
-      #  frontlogout: https://pclocal/gitlab/users/sign_out
+      #  frontlogout: https://pc.local/gitlab/users/sign_out
       - ident: frontal
         secret: lusseaux
-        callback : "https://pclocal/frontal/callback"
-        frontlogout : "https://pclocal/frontal/logout"
+        callback : "https://pc.local/frontal/callback"
+        frontlogout : "https://pc.local/frontal/logout"
       #  #postlogout: ""
         
 # Oidc Managed scopes and claims :

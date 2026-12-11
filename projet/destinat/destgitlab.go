@@ -2,6 +2,7 @@ package destinat
 
 import (
 	"errors"
+	"fmt"
 	obj "main/objets"
 	"main/tools"
 	"strconv"
@@ -33,7 +34,7 @@ func NewDestGitlab() (*DestGitlab, error) {
 		client.SetAuthToken(cfg.TokenPasswd)
 
 		// Trust gitlab cert if any
-		tools.RestyLoadTrustedCertFiles(client, cfg.CertFile, cfg.Insecure)
+		tools.RestyLoadTrustedCertFiles(client)
 
 		// Memorize configuration
 		dest := DestGitlab{cfg: &cfg, glab: client}
@@ -52,7 +53,7 @@ func (de *DestGitlab) Close() {
 
 // Roles / Levels Gitlab-ce
 
-func Role(level int) string {
+func gitlabRole(level int) string {
 	switch level {
 	case 0:
 		return "No access"
@@ -77,7 +78,7 @@ func Role(level int) string {
 	}
 }
 
-func Level(role string) int {
+func gitlabLevel(role string) int {
 	switch role {
 	case "No access":
 		return 0
@@ -104,8 +105,13 @@ func Level(role string) int {
 
 func (de *DestGitlab) SearchProject(projet string) *obj.Project {
 
-	// Chercher le projet ou group  à partir de son nom flou
+	// Chercher le projet ou group  à partir de son nom
 
+	// Projet => group or project
+	categ := "groups"
+	if strings.HasSuffix(projet, ".git") {
+		categ = "projects"
+	}
 	// Table de la réponse gitlab
 	var result []struct {
 		Id          int    `json:"id"`
@@ -116,66 +122,168 @@ func (de *DestGitlab) SearchProject(projet string) *obj.Project {
 		Visibilite  string `json:"visibility"`
 	}
 
-	// Chercher les groups d'abord
+	// Chercher
 	resp, err := de.glab.R().
-		SetQueryParams(map[string]string{
-			"search": projet,
-		}).
+		SetQueryParams(map[string]string{"search": projet}).
 		SetResult(&result).
-		Get(de.api + "/groups")
+		Get(de.api + "/" + categ)
 
 	if err != nil {
-		tools.Error("Recherche groups gitlab %v", err)
+		tools.Error("Recherche projet gitlab %v", err)
 		return nil
 	}
 	// Conversion en Table rendue
 	var prj *obj.Project
 	if resp.StatusCode() == 200 { // Search ok
-		for _, p := range result {
-			if p.Name == projet {
-				prj = obj.NewProject(strconv.Itoa(p.Id), p.GPath, p.Name, p.Description, p.Visibilite)
-			}
-		}
-	} else {
-		tools.Error("Recherche groups gitlab %s", resp.String())
-		return nil
-	}
-
-	// Chercher les projets ensuite
-	resp, err = de.glab.R().
-		SetQueryParams(map[string]string{
-			"search": projet,
-		}).
-		SetResult(&result).
-		Get(de.api + "/projects")
-
-	if err != nil {
-		tools.Error("Recherche projets gitlab %v", err)
-		return nil
-	}
-	if resp.StatusCode() == 200 { // Search ok
 		// Conversion en Table rendue  ( .git for projects )
 		for _, p := range result {
-			if p.Name == projet {
-				prj = obj.NewProject(strconv.Itoa(p.Id), p.Path+".git", p.Name, p.Description, p.Visibilite)
+			if p.GPath == projet {
+				prj = obj.NewProject(strconv.Itoa(p.Id), projet, p.Name, p.Description, p.Visibilite)
 			}
 		}
 	} else {
-		tools.Error("Recherche projets gitlab %s", resp.String())
-		return nil
+		tools.Error("Recherche  gitlab %s", resp.String())
 	}
 	return prj
 }
 
 func (de *DestGitlab) CreateProject(prj *obj.Project) error {
+
+	var result struct {
+		Id int `json:"id"`
+	}
+	var tabr []struct {
+		Id int `json:"id"`
+	}
+	// Projet => group or project
+	categ := "groups"
+	iparent := "parent_id"
+	if strings.HasSuffix(prj.Identifiant, ".git") {
+		categ = "projects"
+		iparent = "namespace_id"
+
+	}
+	// Parent group
+	path := ""
+	parent := 0
+	parentPath := ""
+	idx := strings.LastIndex(prj.Identifiant, "/")
+	if idx < 0 {
+		parentPath = ""
+		path = prj.Identifiant
+	} else {
+		parentPath = prj.Identifiant[0:idx]
+		path = prj.Identifiant[idx:]
+	}
+
+	if parentPath != "" {
+		// Chercher le group parent d'abord
+		resp, err := de.glab.R().
+			SetQueryParams(map[string]string{
+				"search": parentPath,
+			}).
+			SetResult(&tabr).
+			Get(de.api + "/groups")
+
+		if err != nil {
+			tools.Error("Recherche groups gitlab %v", err)
+			return err
+		}
+		if resp.StatusCode() == 200 && len(tabr) == 1 { // Search ok
+			parent = tabr[0].Id
+		} else {
+			tools.Error("Recherche groups gitlab %s", resp.String())
+			return fmt.Errorf("Not found")
+		}
+		resp, err = de.glab.R().
+			SetBody(map[string]any{
+				"path":        path,
+				"name":        prj.NomComplet,
+				"description": prj.Description,
+				iparent:       parent,
+				"visibility":  prj.Visibilite,
+			}).
+			SetResult(&result).
+			Post(de.api + "/" + categ)
+
+		if err != nil {
+			tools.Error("Create project gitlab %v", err)
+			return err
+		}
+		if resp.StatusCode() > 210 { // ok
+			tools.Error("Create project gitlab %s", resp.String())
+			return fmt.Errorf("Create failed")
+		}
+
+	} else {
+
+		resp, err := de.glab.R().
+			SetBody(map[string]any{
+				"path":        path,
+				"name":        prj.NomComplet,
+				"description": prj.Description,
+				"visibility":  prj.Visibilite,
+			}).
+			SetResult(&result).
+			Post(de.api + "/" + categ)
+
+		if err != nil {
+			tools.Error("Create project gitlab %v", err)
+			return err
+		}
+		if resp.StatusCode() > 210 { // ok
+			tools.Error("Create project gitlab %s", resp.String())
+			return fmt.Errorf("Create failed")
+		}
+	}
+
+	prj.Pid = strconv.Itoa(result.Id)
 	return nil
 }
 
 func (de *DestGitlab) UpdateProject(prj *obj.Project) error {
+
+	categ := "groups"
+	if strings.HasSuffix(prj.Identifiant, ".git") {
+		categ = "projects"
+	}
+	resp, err := de.glab.R().
+		SetBody(map[string]any{
+			"name":        prj.NomComplet,
+			"description": prj.Description,
+			"visibility":  prj.Visibilite,
+		}).
+		Put(de.api + "/" + categ + "/" + prj.Pid)
+
+	if err != nil {
+		tools.Error("Update project gitlab %v", err)
+		return err
+	}
+	if resp.StatusCode() != 200 { // Search ok
+		tools.Error("Update project gitlab %s", resp.String())
+		return fmt.Errorf("Update failed")
+	}
 	return nil
 }
 
 func (de *DestGitlab) DeleteProject(prj *obj.Project) error {
+	categ := "groups"
+	if strings.HasSuffix(prj.Identifiant, ".git") {
+		categ = "projects"
+	}
+	resp, err := de.glab.R().
+		SetPathParam("id", prj.Pid).
+		SetPathParam("path", prj.Identifiant).
+		Delete(de.api + "/" + categ + "/{id}")
+
+	if err != nil {
+		tools.Error("Delete project gitlab %v", err)
+		return err
+	}
+	if resp.StatusCode() > 210 { // ok
+		tools.Error("Delete project gitlab %s", resp.String())
+		return fmt.Errorf("Delete failed")
+	}
 	return nil
 }
 
@@ -217,7 +325,7 @@ func (de *DestGitlab) SearchUsersRole(prj *obj.Project) []*obj.User {
 			u.Identifiant = r.Username
 			u.NomComplet = r.Name
 			u.AdresseMail = r.Email
-			u.Roles = Role(r.Level)
+			u.Roles = gitlabRole(r.Level)
 			tab[i] = u
 		}
 		return tab
@@ -250,7 +358,7 @@ func (de *DestGitlab) GetRole(prj *obj.Project, user *obj.User) string {
 		return ""
 	}
 	if resp.StatusCode() == 200 { // Search ok
-		return Role(result.Level)
+		return gitlabRole(result.Level)
 	}
 	// tools.Debug("Aucun role gitlab %s", resp.String())
 	return ""
@@ -270,7 +378,7 @@ func (de *DestGitlab) CreateRole(prj *obj.Project, user *obj.User, role string) 
 		}).
 		SetBody(map[string]string{
 			"user_id":      user.Uid,
-			"access_level": strconv.Itoa(Level(role)),
+			"access_level": strconv.Itoa(gitlabLevel(role)),
 		}).
 		Post(de.api + "/" + categ + "/{pid}/members")
 
@@ -303,7 +411,7 @@ func (de *DestGitlab) UpdateRole(prj *obj.Project, user *obj.User, role string) 
 			"uid": user.Uid,
 		}).
 		SetBody(map[string]string{
-			"access_level": strconv.Itoa(Level(role)),
+			"access_level": strconv.Itoa(gitlabLevel(role)),
 		}).
 		Put(de.api + "/" + categ + "/{pid}/members/{uid}")
 
@@ -383,7 +491,8 @@ func (de *DestGitlab) SearchUser(ident string) *obj.User {
 			if p.State == "blocked" {
 				roles = "disabled"
 			}
-			if tools.Check(user != nil, "Recherche utilisateur gitlab") {
+			if user != nil {
+				tools.Warn("Recherche utilisateur gitlab multiple")
 				return nil
 			}
 			if p.Username == ident {
@@ -435,8 +544,25 @@ func (de *DestGitlab) CreateUser(user *obj.User) error {
 
 func (de *DestGitlab) UpdateUser(user *obj.User) error {
 
-	// Mettre à jour un utilisateur  PUT /users
+	// Mettre à jour l'email utilisateur
 	resp, err := de.glab.R().
+		SetPathParams(map[string]string{
+			"id": user.Uid,
+		}).
+		SetBody(map[string]string{
+			"email": user.AdresseMail,
+		}).
+		Post(de.api + "/users/{id}/emails")
+
+	if err != nil {
+		tools.Error("Mise à jour utilisateur email gitlab %v", err)
+	}
+	if resp.StatusCode() > 210 { // ok
+		tools.Error("Mise à jour utilisateur email gitlab")
+	}
+
+	// Mettre à jour un utilisateur  PUT /users
+	resp, err = de.glab.R().
 		SetPathParams(map[string]string{
 			"id": user.Uid,
 		}).

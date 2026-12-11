@@ -6,7 +6,7 @@ import (
 )
 
 /*
-Prerequis Base SQL mantis  accessible avec un Projet "Mon_Projet"
+Prerequis Base SQL mantis
 */
 
 func TestDestSql(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 )
 
 /*
-Prerequis Gitlab    accessible avec un Projet "Mon_Projet"
+Prerequis Gitlab
 */
 
 func TestGitlab(t *testing.T) {
@@ -15,5 +15,5 @@ func TestGitlab(t *testing.T) {
 	tools.TEcheck(t, err, "NewDestGitlab")
 	defer de.Close()
 
-	testDestination(t, de, "developer", "owner")
+	testDestination(t, de, "Developer", "Owner")
 }

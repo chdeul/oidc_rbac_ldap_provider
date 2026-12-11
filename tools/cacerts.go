@@ -42,19 +42,19 @@ func CtxLoadTrustedCertFiles(ctx context.Context, filepath string, insecure bool
 }
 
 // Trust cert for Resty client
-func RestyLoadTrustedCertFiles(client *resty.Client, filepath string, insecure bool) {
+func RestyLoadTrustedCertFiles(client *resty.Client) {
 
 	// Pas de root CA certificates
-	if filepath == "" {
+	if Cfg.Server.RootCA == "" {
 		return
 	}
-	caCert, err := os.ReadFile(CfgFilename(filepath))
+	caCert, err := os.ReadFile(CfgFilename(Cfg.Server.RootCA))
 	CheckError(err, "Fichier certificat https non chargé : %v", err)
 
 	caCertPool := x509.NewCertPool()
 	caCertPool.AppendCertsFromPEM(caCert)
 	client.SetTLSClientConfig(&tls.Config{
 		RootCAs:            caCertPool,
-		InsecureSkipVerify: insecure,
+		InsecureSkipVerify: Cfg.Server.Insecure,
 	})
 }

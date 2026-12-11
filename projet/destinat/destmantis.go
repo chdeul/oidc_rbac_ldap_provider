@@ -33,7 +33,7 @@ func NewDestMantis() (*DestMantis, error) {
 		client.SetHeader("Authorization", cfg.TokenPasswd)
 
 		// Trust mantis cert if any
-		tools.RestyLoadTrustedCertFiles(client, cfg.CertFile, cfg.Insecure)
+		tools.RestyLoadTrustedCertFiles(client)
 
 		// Memorize configuration
 		dest := DestMantis{cfg: &cfg, mbt: client}
@@ -133,6 +133,7 @@ func (de *DestMantis) SearchProject(projet string) *obj.Project {
 }
 
 func (de *DestMantis) CreateProject(prj *obj.Project) error {
+	// TODO
 	return nil
 }
 

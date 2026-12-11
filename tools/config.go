@@ -14,8 +14,6 @@ type DestCfg struct {
 	BaseUrl     string
 	IdentAccess string
 	TokenPasswd string
-	CertFile    string
-	Insecure    bool
 }
 
 type RefCfg struct {
@@ -29,8 +27,6 @@ type SmtpCfg struct {
 	Password string
 	Host     string
 	Port     string
-	CertFile string
-	Insecure bool
 }
 
 // Structure de données de config
@@ -51,6 +47,8 @@ type Config struct {
 		KeyFile     string
 		UsedUrl     string
 		TokenSecret string
+		RootCA      string
+		Insecure    bool
 		Smtp        SmtpCfg
 	}
 	Ref RefCfg
@@ -84,7 +82,6 @@ type Config struct {
 			LoginPath   string
 			AgeCookie   string
 			CreateUser  bool
-			RootCA      string
 		}
 		Server struct {
 			Active      bool

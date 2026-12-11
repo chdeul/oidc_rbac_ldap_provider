@@ -6,7 +6,7 @@ import (
 )
 
 /*
-Prerequis NextCloud    accessible avec un Projet "Mon_Projet"
+Prerequis NextCloud    accessible
 */
 
 func TestDestNextCloud(t *testing.T) {

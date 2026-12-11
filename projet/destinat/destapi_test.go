@@ -6,7 +6,7 @@ import (
 )
 
 /*
-Prerequis Mantis    accessible avec un Projet "Mon_Projet"
+Prerequis Mantis    accessible
 */
 
 func TestDestApi(t *testing.T) {

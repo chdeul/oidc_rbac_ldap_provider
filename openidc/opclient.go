@@ -134,7 +134,7 @@ func opClient() error {
 	}
 
 	// Trusted https certificates
-	ctx := tools.CtxLoadTrustedCertFiles(context.Background(), tools.Cfg.Openidc.Client.RootCA, false)
+	ctx := tools.CtxLoadTrustedCertFiles(context.Background(), tools.Cfg.Server.RootCA, tools.Cfg.Server.Insecure)
 
 	// Register as oidc client ( call server oidc .well-known/openid-configuration )
 	var err error

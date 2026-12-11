@@ -22,10 +22,10 @@ func SetupSmtp(cfg *tools.SmtpCfg) {
 
 	svrConfig = cfg
 
-	if svrConfig.CertFile != "" {
+	if tools.Cfg.Server.CertFile != "" {
 		// Charger le certificat racine (CA) dans un pool
 		pool := x509.NewCertPool()
-		caCert, err := os.ReadFile(tools.CfgFilename(svrConfig.CertFile))
+		caCert, err := os.ReadFile(tools.CfgFilename(tools.Cfg.Server.CertFile))
 		if tools.CheckError(err, "Certificat racine non trouvé %v", err) {
 			if !pool.AppendCertsFromPEM(caCert) {
 				tools.Error("impossible d'ajouter le CA racine au pool")
@@ -34,7 +34,7 @@ func SetupSmtp(cfg *tools.SmtpCfg) {
 		// TLS config
 		tlsConfig = &tls.Config{
 			RootCAs:            pool,
-			InsecureSkipVerify: svrConfig.Insecure,
+			InsecureSkipVerify: tools.Cfg.Server.Insecure,
 			ServerName:         svrConfig.Host,
 			MinVersion:         tls.VersionTLS12,
 		}

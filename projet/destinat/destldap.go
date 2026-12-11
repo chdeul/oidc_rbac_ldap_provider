@@ -1,6 +1,7 @@
 package destinat
 
 import (
+	"fmt"
 	"main/bases"
 	obj "main/objets"
 	"main/tools"
@@ -134,15 +135,20 @@ func (de *DestLdap) SearchProject(projet string) *obj.Project {
 }
 
 func (de *DestLdap) CreateProject(prj *obj.Project) error {
-	return nil
+	result := de.SearchProject(prj.Identifiant)
+	if result != nil {
+		return nil
+	}
+	return fmt.Errorf("create failed")
 }
 
 func (de *DestLdap) UpdateProject(prj *obj.Project) error {
+	// Nothing to do
 	return nil
 }
 
 func (de *DestLdap) DeleteProject(prj *obj.Project) error {
-	return nil
+	return bases.LdapDeleteGroup(de.ldap, prj.Identifiant)
 }
 
 // Ldap users methodes

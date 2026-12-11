@@ -2,6 +2,10 @@
 logging: Debug
 logtime: false
 
+server:
+  rootca: custom/rootCA.pem
+  insecure: false
+  
 # Référentiel - Annuaire d'entreprise
 ref:
   type: file
@@ -17,22 +21,26 @@ dest:
     identaccess: dc=ldap,dc=example,dc=org
     tokenpasswd: admin123
   nextcloud:
-    baseurl: "https://pclocal/nextcloud"
+    baseurl: "https://pc.local/nextcloud"
     identaccess: "/"
-    tokenpasswd: "Basic YWRtaW46Y2hkZXVs" # echo -n 'admin:passwd' | base64
-    certfile: custom/rootCA.pem
-    insecure: false  
-  
-  #mantis:
-  #  baseurl: "http://localhost:8080"
-  #  identaccess: /api/rest
-  #  tokenpasswd: 2YlTDV80nt8ZQhleYfi_CLfoyLZ1gR1T
-  #gitlab:
-  #  baseurl: "https://gitlab.loc:8888"
-  #  identaccess: /api/v4
-  #  tokenpasswd: "glpat-d83Qu41VSeWWqnu4B36tIG86MQp1OjJmCA.01.0y0df155b"
-
-#destsql:
-#  mantis : "data/test/mantis_sql.yml"
-#destapi:
-#  mantis : "data/test/mantis_api.yml"
+    tokenpasswd: "Basic YWRtaW46Y2hkZXVs" # echo -n 'admin:passwd' | base64  
+  gitlab:
+    baseurl: "https://pc.local/gitlab"
+    identaccess: "/api/v4"
+    tokenpasswd: "glpat-h_cfBy2Pl0rgsyk4UCbN7G86MQp1OjEH.01.0w0efkzth" 
+  forgejo:
+    baseurl: "https://pc.local/forgejo"
+    identaccess: "/api/v1"
+    tokenpasswd: "557c39b155b13f064a7cbeea8bfb491c8874d3ac"
+  portainer:
+    baseurl: "https://pc.local/portainer/api"
+    identaccess: "admin"
+    tokenpasswd: "chdeul"
+  mantis:
+    baseurl: "http://localhost:8080"
+    identaccess: /api/rest
+    tokenpasswd: 2YlTDV80nt8ZQhleYfi_CLfoyLZ1gR1T
+destsql:
+  mantis : "data/test/mantis_sql.yml"
+destapi:
+  mantis : "data/test/mantis_api.yml"

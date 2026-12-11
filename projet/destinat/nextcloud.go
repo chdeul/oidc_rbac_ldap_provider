@@ -48,7 +48,7 @@ func NewDestNextCloud() (*DestNextCloud, error) {
 		client.SetHeader("Accept", "application/json")
 
 		// Trust nextcloud cert if any
-		tools.RestyLoadTrustedCertFiles(client, cfg.CertFile, cfg.Insecure)
+		tools.RestyLoadTrustedCertFiles(client)
 
 		// Memorize configuration
 		dest := DestNextCloud{cfg: &cfg, mbt: client}

@@ -29,14 +29,14 @@ func TestLdap(t *testing.T) {
 
 func TestMantis(t *testing.T) {
 
-	// Nettoyer Mantis, créer le projet Mon_Projet
+	// Nettoyer Mantis, créer le projet  
 
 	lectureFileProjet("data/test/prjmantis.csv")
 }
 
 func TestGitlab(t *testing.T) {
 
-	// Nettoyer Gitlab, créer le projet Mon_Projet
+	// Nettoyer Gitlab, créer le projet  
 
 	lectureFileProjet("data/test/prjgitlab.csv")
 }
