@@ -16,17 +16,13 @@ type groupData struct {
 }
 
 func open(write bool) {
-	if tools.Check(tools.Cfg.Dest["ldap"]) {
+	if tools.Check(tools.Cfg.Ldap) {
+		cfg := tools.Cfg.Ldap
 		if !write && conn == nil {
-			url := tools.Cfg.Dest["ldap"].BaseUrl
-			bind := tools.Cfg.Dest["ldap"].IdentAccess
-			conn, _ = bases.LdapOpen(url, bind, "")
+			conn, _ = bases.LdapOpen(cfg.Url, cfg.Root, cfg.Bind, "")
 		}
 		if write && wconn == nil {
-			url := tools.Cfg.Dest["ldap"].BaseUrl
-			bind := tools.Cfg.Dest["ldap"].IdentAccess
-			pass := tools.Cfg.Dest["ldap"].TokenPasswd
-			wconn, _ = bases.LdapOpen(url, bind, pass)
+			wconn, _ = bases.LdapOpen(cfg.Url, cfg.Root, cfg.Bind, cfg.Password)
 		}
 	}
 }
@@ -114,9 +110,9 @@ func apiLdapUpdate(w http.ResponseWriter, r *http.Request) {
 
 	if isCheck {
 		// First check password
-		url := tools.Cfg.Dest["ldap"].BaseUrl
-		bind := tools.Cfg.Dest["ldap"].IdentAccess
-		cheched := bases.LdapCheckPassword(url, bind, user.Identifiant, user.MotDePasse)
+		url := tools.Cfg.Ldap.Url
+		root := tools.Cfg.Ldap.Root
+		cheched := bases.LdapCheckPassword(url, root, user.Identifiant, user.MotDePasse)
 		if !cheched {
 			w.WriteHeader(http.StatusNotAcceptable)
 			return

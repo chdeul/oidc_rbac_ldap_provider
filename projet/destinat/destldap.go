@@ -22,11 +22,11 @@ func (de *DestLdap) Name() string {
 
 func NewDestLdap() (*DestLdap, error) {
 
-	ldapCfg := tools.Cfg.Dest["ldap"]
+	ldapCfg := tools.Cfg.Ldap
 	if tools.Check(ldapCfg) {
 
 		// Ouvrir la connexion en lecture/ecriture
-		conn, err := bases.LdapOpen(ldapCfg.BaseUrl, ldapCfg.IdentAccess, ldapCfg.TokenPasswd)
+		conn, err := bases.LdapOpen(ldapCfg.Url, ldapCfg.Root, ldapCfg.Bind, ldapCfg.Password)
 
 		// Créer l'objet Destination
 		dest := DestLdap{ldap: conn}
@@ -122,13 +122,13 @@ func (de *DestLdap) SearchProject(projet string) *obj.Project {
 		// Pour le ldap, si le projet n'existe pas, on le créé automatiquement
 		err := bases.LdapAddGroup(de.ldap, projet, "Project group")
 		if err == nil {
-			prj = append(prj, obj.NewProject("", projet, projet, "Project group", "internal"))
+			prj = append(prj, projet)
 		}
 	}
 	// Retourne celui qui matche exactement
 	for _, p := range prj {
-		if p.Identifiant == projet {
-			return p
+		if p == projet {
+			return obj.NewProject("", projet, projet, "Ldap group : "+projet, "internal")
 		}
 	}
 	return nil

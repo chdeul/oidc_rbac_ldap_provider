@@ -34,7 +34,7 @@ func NewDestPortainer() (*DestPortainer, error) {
 		client := resty.New().SetDebug(false)
 
 		// Trust portainer cert if any
-		tools.RestyLoadTrustedCertFiles(client)
+		client.SetTLSClientConfig(tools.LoadTrustedCertFiles())
 
 		// Memorize configuration
 		dest := DestPortainer{cfg: &cfg, port: client}

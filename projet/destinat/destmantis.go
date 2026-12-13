@@ -33,7 +33,7 @@ func NewDestMantis() (*DestMantis, error) {
 		client.SetHeader("Authorization", cfg.TokenPasswd)
 
 		// Trust mantis cert if any
-		tools.RestyLoadTrustedCertFiles(client)
+		client.SetTLSClientConfig(tools.LoadTrustedCertFiles())
 
 		// Memorize configuration
 		dest := DestMantis{cfg: &cfg, mbt: client}

@@ -41,7 +41,7 @@ func NewDestApi(tool string) (*DestApi, error) {
 			client.SetHeader("Authorization", cfgApi.HeadAuth)
 
 			// Trust cert if any
-			tools.RestyLoadTrustedCertFiles(client)
+			client.SetTLSClientConfig(tools.LoadTrustedCertFiles())
 
 			// Memorize configuration
 			dest := DestApi{name: tool, cfg: &cfgApi, mbt: client}

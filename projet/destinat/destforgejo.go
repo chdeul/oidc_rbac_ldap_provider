@@ -36,7 +36,7 @@ func NewDestForgejo() (*DestForgejo, error) {
 		client.SetAuthToken(cfg.TokenPasswd)
 
 		// Trust forgejo cert if any
-		tools.RestyLoadTrustedCertFiles(client)
+		client.SetTLSClientConfig(tools.LoadTrustedCertFiles())
 
 		// Memorize configuration
 		dest := DestForgejo{cfg: &cfg, frjo: client}

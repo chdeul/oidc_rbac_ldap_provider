@@ -34,7 +34,7 @@ func NewDestGitlab() (*DestGitlab, error) {
 		client.SetAuthToken(cfg.TokenPasswd)
 
 		// Trust gitlab cert if any
-		tools.RestyLoadTrustedCertFiles(client)
+		client.SetTLSClientConfig(tools.LoadTrustedCertFiles())
 
 		// Memorize configuration
 		dest := DestGitlab{cfg: &cfg, glab: client}

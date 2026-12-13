@@ -2,8 +2,6 @@ package openidc
 
 import (
 	"context"
-	"crypto/tls"
-	storage "main/openidc/Storage"
 	"main/tools"
 	"net/http"
 	"os"
@@ -82,49 +80,5 @@ func TestOidcClient(t *testing.T) {
 	// Serveur web
 	tools.Info("server web start...")
 	srv.ListenAndServe()
-	tools.Info("server web end.")
-}
-
-// Require : openldap running
-
-func TestOidcServer(t *testing.T) {
-
-	// OPClient needs config
-	err := tools.LoadAnyConfig("data/test/locsvroidc.yml", &tools.Cfg)
-	tools.TEcheck(t, err, "Load Any Config")
-
-	ustore := storage.NewUserStore("https://localhost:8080/oidc/")
-	tools.Tcheck(t, ustore != nil, "Setup OIDC StoreFromFile failed")
-
-	_, err = SetupServer(storage.NewStorage(ustore))
-	tools.TEcheck(t, err, "Setup OIDC Server failed: %v", err)
-
-	// Serveur web à lancer
-	srv := &http.Server{
-		TLSConfig: &tls.Config{MinVersion: tls.VersionTLS12},
-		Addr:      tools.Cfg.Server.ListenIp + ":" + tools.Cfg.Server.Port,
-		Handler:   http.DefaultServeMux,
-	}
-	// Déclenche le test dans 1 s
-	time.AfterFunc(1*time.Second, func() {
-
-		// Get Login path + redirect to sso  /authorize
-		resp, err := http.Get("https://localhost:8080/oidc/authorize?client_id=test&redirect_uri=https%3A%2F%2Flocalhost%3A8080%2Foidc%2Fcallback&response_mode=query&response_type=code&scope=openid+profile+email+roles&state=%2Fstate")
-		tools.TEcheck(t, err, "GET failed: %v", err)
-		defer resp.Body.Close()
-
-		// Reponse : 404 from sso  (car pas de page de login enregistré pour ce test )
-		tools.Tcheck(t, resp.StatusCode == http.StatusNotFound, "expected 404, got %d", resp.StatusCode)
-		tools.Tcheck(t, resp.Request.URL.Path == "/oidc-ui/login.html", "login page not built")
-
-		tools.Info("test web end.")
-
-		// Arret
-		srv.Shutdown(context.Background())
-	})
-
-	// Serveur web
-	tools.Info("server web start...")
-	srv.ListenAndServeTLS(tools.Cfg.Server.CertFile, tools.Cfg.Server.KeyFile)
 	tools.Info("server web end.")
 }

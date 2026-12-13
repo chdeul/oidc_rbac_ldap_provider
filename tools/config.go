@@ -49,10 +49,17 @@ type Config struct {
 		TokenSecret string
 		RootCA      string
 		Insecure    bool
-		Smtp        SmtpCfg
 	}
+	Smtp SmtpCfg
+
 	Ref RefCfg
 
+	Ldap struct {
+		Url      string
+		Root     string
+		Bind     string
+		Password string
+	}
 	Dest    map[string]DestCfg
 	DestSql map[string]string
 	DestApi map[string]string
@@ -61,7 +68,6 @@ type Config struct {
 		Active      bool
 		ContextPath string
 		Cache       bool
-		CsvApi      bool
 		Login       struct {
 			Active    bool
 			AgeCookie string
@@ -82,21 +88,6 @@ type Config struct {
 			LoginPath   string
 			AgeCookie   string
 			CreateUser  bool
-		}
-		Server struct {
-			Active      bool
-			ContextPath string
-			SsoUiPath   string
-			FormLogin   string
-			LogoutPath  string
-
-			Registered []struct {
-				Ident       string
-				Secret      string
-				Callback    string
-				PostLogout  string
-				FrontLogout string
-			}
 		}
 	}
 }
@@ -144,12 +135,6 @@ func LoadConfig(filepath string) {
 	// Normalisation des context path configuré  "/" => ""   "/toto" => "/toto"
 	if Cfg.WebUi.ContextPath == "/" {
 		Cfg.WebUi.ContextPath = ""
-	}
-	if Cfg.Openidc.Server.ContextPath == "/" {
-		Cfg.Openidc.Server.ContextPath = ""
-	}
-	if Cfg.Openidc.Server.SsoUiPath == "/" {
-		Cfg.Openidc.Server.SsoUiPath = ""
 	}
 	// Pas de date et heure sur les log et coloré (dev)
 	if !Cfg.LogTime {

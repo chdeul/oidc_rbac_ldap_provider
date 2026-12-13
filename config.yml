@@ -12,18 +12,19 @@ server:
   listenip: 0.0.0.0
   port: 8088   
   protocol: http
-  certfile: custom/server-chain.crt
+  #certfile: custom/server-chain.crt
   #keyfile: custom/server.key
-  #usedurl: https://pc.local
+  usedurl: https://pc.local
   tokensecret: MonPrecieux 
   rootca: custom/rootCA.pem
   insecure: false
-  smtp:
-    ident: mailpit
-    password: chdeul
-    host:  localhost    # local mailpit
-    port:  1025
-    # note: Auth SMTP Plain on StartTLS
+
+smtp:
+  ident: mailpit
+  password: chdeul
+  host:  localhost    # local mailpit
+  port:  1025
+  # note: Auth SMTP Plain on StartTLS
 
 # Référentiel - Annuaire d'entreprise
 ref:
@@ -33,15 +34,17 @@ ref:
     group_xxxx : "@xxxx.com|@xxxxzzzz.com" 
     group_yyyy : "! @masociete.fr"
 
+ldap:
+  url: "ldap://localhost:389"
+  root: "dc=ldap,dc=example,dc=org"
+  bind: "cn=admin,dc=ldap,dc=example,dc=org"
+  password: "admin123"
+
 # Destinations - Applications controlées
 dest:
-  ldap:
-    baseurl: "ldap://localhost:389"
-    identaccess: "dc=ldap,dc=example,dc=org"
-    tokenpasswd: "admin123"
   nextcloud:
     baseurl: "https://pc.local/nextcloud"
-    identaccess: "/""
+    identaccess: "/"
     tokenpasswd: "Basic YWRtaW46Y2hkZXVs"  # echo -n 'admin:app-passwd' | base64
   forgejo:
     baseurl: "https://pc.local/forgejo"
@@ -89,34 +92,4 @@ openidc:
     agecookie: session  # or age in seconds 43200=12h
     createuser: false   # auto create user in ldap
   
-  # Serve as SSO oidc  on UsedUrl
-  server:
-    active: true
-    contextpath: /oidc        # sso api context
-    ssouipath: /oidc/ui       # sso ui context
-    formlogin : /login.html   # sso login page
-    logoutpath: /logout.html  # default si pas redirection spécifiée
-    
-    # Liste des clients autorisés à l'utiliser
-    registered:
-      - ident: agrements
-        secret: amboise
-        callback: https://pc.local/client/callback
-        #postlogout: https://localhost/agrem/vue/home
-        frontlogout: https://pc.local/client/logout
-      #- ident: gitlab
-      #  secret: MonPrecieux
-      #  callback : "https://pc.local/gitlab/users/auth/openid_connect/callback"
-      #  #postlogout: ""
-      #  frontlogout: https://pc.local/gitlab/users/sign_out
-      - ident: frontal
-        secret: lusseaux
-        callback : "https://pc.local/frontal/callback"
-        frontlogout : "https://pc.local/frontal/logout"
-      #  #postlogout: ""
-        
-# Oidc Managed scopes and claims :
-# scopes: openid, profile,  email,  role 
-# claims: Subject, Email, PreferredUsername, Name, Roles
-
 

@@ -2,14 +2,12 @@ package main
 
 import (
 	"context"
-	"crypto/tls"
 	"embed"
 	_ "embed"
 	"errors"
 	"io/fs"
 	"main/interf"
 	"main/openidc"
-	storage "main/openidc/Storage"
 	"main/projet/batchs"
 	"main/rest"
 	"main/tools"
@@ -33,30 +31,13 @@ func main() {
 	tools.LoadConfig("config.yml")
 
 	// Config envoi Mail
-	interf.SetupSmtp(&tools.Cfg.Server.Smtp)
+	interf.SetupSmtp(&tools.Cfg.Smtp)
 
 	// ---- Batchs ----
 
 	// Traitements batchs, every night
 	if tools.Cfg.Batch.Active {
 		batchs.Start()
-	}
-
-	// ---- Server OIDC  /oidc/*  ----
-	if tools.Cfg.Openidc.Server.Active {
-
-		// Users Directory for OIDC  : on Agréments openldap
-		users := storage.NewUserStore("")
-		defer storage.CloseStore(users)
-
-		// Store for OIDC features (ldap + config file + memory)
-		store := storage.NewStorage(users)
-
-		// Oidc protocol : /oidc/authorize	/oidc/userinfo etc
-		openidc.SetupServer(store)
-
-		// Oidc UI  : sso login page
-		openidc.SetupSsoUi()
 	}
 
 	// ---- Agréments Web interface / Administration  / Api  ----
@@ -101,11 +82,11 @@ func main() {
 	}
 
 	// ---- Start composite http Server  : Oidc Server,  Oidc-UI,  Oidc Client,  Web-Ui ----
-	if tools.Cfg.Openidc.Server.Active || tools.Cfg.Openidc.Client.Active || tools.Cfg.WebUi.Active {
+	if tools.Cfg.Openidc.Client.Active || tools.Cfg.WebUi.Active {
 
 		// Serveur HTTP
 		svr := &http.Server{
-			TLSConfig: &tls.Config{MinVersion: tls.VersionTLS12},
+			TLSConfig: tools.LoadTrustedCertFiles(),
 			Addr:      tools.Cfg.Server.ListenIp + ":" + tools.Cfg.Server.Port,
 			Handler:   http.DefaultServeMux,
 		}

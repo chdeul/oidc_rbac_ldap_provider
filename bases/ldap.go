@@ -17,7 +17,7 @@ var groupsDn string
 var adminDn string
 var adminPw string
 
-func LdapOpen(url string, bind string, passwd string) (any, error) {
+func LdapOpen(url, root, bind, passwd string) (any, error) {
 
 	// Connection open
 	l, err := ldap.DialURL(url)
@@ -25,19 +25,19 @@ func LdapOpen(url string, bind string, passwd string) (any, error) {
 		tools.Panic("LDAP Open: %v", err)
 		return l, err
 	}
-	// Absolute dn : "bind" is root dn of openldap
-	usersDn = "ou=users," + bind
-	groupsDn = "ou=groups," + bind
+	// Absolute dn
+	usersDn = "ou=users," + root
+	groupsDn = "ou=groups," + root
 
 	// Read/Write role : cn=admin on OpenLdap
-	adminDn = "cn=admin," + bind
+	adminDn = bind
 	adminPw = passwd
 	if passwd != "" {
 		// Bind with the admin dn
 		err = l.Bind(adminDn, adminPw)
 		if err == nil {
 			// Check expected schema
-			err = initSchema(l, bind)
+			err = initSchema(l, root)
 		}
 	} else { //  Read only
 		err = l.UnauthenticatedBind("")
@@ -57,10 +57,10 @@ func LdapClose(conn any) {
 	}
 }
 
-func initSchema(l *ldap.Conn, bind string) error {
+func initSchema(l *ldap.Conn, root string) error {
 
 	// Check if Org.Unit exist
-	searchRequest := ldap.NewSearchRequest(bind,
+	searchRequest := ldap.NewSearchRequest(root,
 		ldap.ScopeSingleLevel, ldap.NeverDerefAliases, 0, 0, false,
 		"(objectClass=organizationalUnit)", []string{"ou"}, nil)
 	ou, err := l.Search(searchRequest)
@@ -190,7 +190,7 @@ func LdapSetPassword(conn any, identifiant string, pass string) error {
 	return err
 }
 
-func LdapCheckPassword(url, bind, identifiant, passwd string) bool {
+func LdapCheckPassword(url, root, identifiant, passwd string) bool {
 
 	// Connection open
 	l, err := ldap.DialURL(url)
@@ -201,7 +201,7 @@ func LdapCheckPassword(url, bind, identifiant, passwd string) bool {
 	defer l.Close()
 
 	// Bind as the user to verify their password
-	usersDn = "ou=users," + bind
+	usersDn = "ou=users," + root
 	userdn := "sn=" + identifiant + "," + usersDn
 	err = l.Bind(userdn, passwd)
 	return err == nil
@@ -256,7 +256,7 @@ func LdapUpdateUser(conn any, user *obj.User) error {
 	return err
 }
 
-func LdapSearchGroups(conn any, pattern string) []*obj.Project {
+func LdapSearchGroups(conn any, pattern string) []string {
 	l, _ := conn.(*ldap.Conn)
 
 	// Check pattern : nom + * , sans ( ) \
@@ -277,10 +277,10 @@ func LdapSearchGroups(conn any, pattern string) []*obj.Project {
 		return nil
 	}
 	// Transform to list of names
-	ret := make([]*obj.Project, len(sr.Entries))
+	ret := make([]string, len(sr.Entries))
 	for i, gr := range sr.Entries {
 		nom := gr.GetAttributeValue("cn")
-		ret[i] = obj.NewProject("", nom, nom, gr.GetAttributeValue("description"), "internal")
+		ret[i] = nom
 	}
 	// Group cn list
 	return ret

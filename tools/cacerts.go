@@ -9,7 +9,6 @@ import (
 
 	httphelper "github.com/zitadel/oidc/v3/pkg/http"
 	"golang.org/x/oauth2"
-	"resty.dev/v3"
 )
 
 // Trust cert for http Context
@@ -42,19 +41,21 @@ func CtxLoadTrustedCertFiles(ctx context.Context, filepath string, insecure bool
 }
 
 // Trust cert for Resty client
-func RestyLoadTrustedCertFiles(client *resty.Client) {
+func LoadTrustedCertFiles() *tls.Config {
 
 	// Pas de root CA certificates
 	if Cfg.Server.RootCA == "" {
-		return
+		return nil
 	}
 	caCert, err := os.ReadFile(CfgFilename(Cfg.Server.RootCA))
 	CheckError(err, "Fichier certificat https non chargé : %v", err)
 
 	caCertPool := x509.NewCertPool()
 	caCertPool.AppendCertsFromPEM(caCert)
-	client.SetTLSClientConfig(&tls.Config{
+	return &tls.Config{
+		MinVersion:         tls.VersionTLS12,
 		RootCAs:            caCertPool,
 		InsecureSkipVerify: Cfg.Server.Insecure,
-	})
+		// ServerName:      Cfg.xxxx.Host,
+	}
 }

@@ -226,7 +226,7 @@ func showError(val any, args ...any) {
 		}
 	}
 	if msg != "" {
-		Error(msg)
+		Error("%s", msg)
 	} else {
 		Error("Check failed %s", fmt.Sprint(val))
 	}

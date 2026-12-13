@@ -17,7 +17,7 @@ func TestLdap(t *testing.T) {
 	var l any
 	var e error
 
-	l, e = LdapOpen("ldap://localhost:389", "dc=ldap,dc=example,dc=org", "admin123")
+	l, e = LdapOpen("ldap://localhost:389", "dc=ldap,dc=example,dc=org", "cn=admin,dc=ldap,dc=example,dc=org", "admin123")
 	tools.Tcheck(t, l, "LdapOpen")
 	tools.TEcheck(t, e, "LdapOpen")
 
@@ -28,7 +28,7 @@ func TestLdap(t *testing.T) {
 	tools.TEcheck(t, e, "LdapSetPassword")
 
 	LdapClose(l)
-	l, e = LdapOpen("ldap://localhost:389", "dc=ldap,dc=example,dc=org", "")
+	l, e = LdapOpen("ldap://localhost:389", "dc=ldap,dc=example,dc=org", "cn=admin,dc=ldap,dc=example,dc=org", "")
 	tools.Tcheck(t, l, "LdapOpen")
 	tools.TEcheck(t, e, "LdapOpen")
 
@@ -39,7 +39,7 @@ func TestLdap(t *testing.T) {
 	tools.Tcheck(t, ok, "LdapCheckPassword")
 
 	LdapClose(l)
-	l, e = LdapOpen("ldap://localhost:389", "dc=ldap,dc=example,dc=org", "admin123")
+	l, e = LdapOpen("ldap://localhost:389", "dc=ldap,dc=example,dc=org", "cn=admin,dc=ldap,dc=example,dc=org", "admin123")
 	tools.Tcheck(t, l, "LdapOpen")
 	tools.TEcheck(t, e, "LdapOpen")
 
@@ -80,7 +80,7 @@ func TestLdap(t *testing.T) {
 }
 
 func TestClean(t *testing.T) {
-	l, _ := LdapOpen("ldap://localhost:389", "dc=ldap,dc=example,dc=org", "admin123")
+	l, _ := LdapOpen("ldap://localhost:389", "dc=ldap,dc=example,dc=org", "cn=admin,dc=ldap,dc=example,dc=org", "admin123")
 	tools.Tcheck(t, l, "LdapOpen for clean")
 	if l != nil {
 		LdapDeleteGroup(l, "UnGroupe")

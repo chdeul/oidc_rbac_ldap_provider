@@ -2,13 +2,11 @@ package interf
 
 import (
 	"crypto/tls"
-	"crypto/x509"
 	"encoding/base64"
 	"fmt"
 	"main/tools"
 	"net"
 	"net/smtp"
-	"os"
 	"strings"
 	"time"
 )
@@ -22,23 +20,8 @@ func SetupSmtp(cfg *tools.SmtpCfg) {
 
 	svrConfig = cfg
 
-	if tools.Cfg.Server.CertFile != "" {
-		// Charger le certificat racine (CA) dans un pool
-		pool := x509.NewCertPool()
-		caCert, err := os.ReadFile(tools.CfgFilename(tools.Cfg.Server.CertFile))
-		if tools.CheckError(err, "Certificat racine non trouvé %v", err) {
-			if !pool.AppendCertsFromPEM(caCert) {
-				tools.Error("impossible d'ajouter le CA racine au pool")
-			}
-		}
-		// TLS config
-		tlsConfig = &tls.Config{
-			RootCAs:            pool,
-			InsecureSkipVerify: tools.Cfg.Server.Insecure,
-			ServerName:         svrConfig.Host,
-			MinVersion:         tls.VersionTLS12,
-		}
-	}
+	// TLS config
+	tlsConfig = tools.LoadTrustedCertFiles()
 }
 
 func EncodeSubject(subject string) string {

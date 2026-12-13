@@ -198,34 +198,35 @@ func AnnReadUserFromEmail(adresseMail string) *obj.User {
 }
 
 func AnnWritePassword(user *obj.User) error {
-	c := annOpen(tools.Cfg.Dest["ldap"].TokenPasswd)
+	c := annOpen(tools.Cfg.Ldap.Password)
 	defer annClose(c)
 	return bases.LdapSetPassword(c, user.Identifiant, user.MotDePasse)
 }
 
 func AnnAddUser(user *obj.User) error {
-	c := annOpen(tools.Cfg.Dest["ldap"].TokenPasswd)
+	c := annOpen(tools.Cfg.Ldap.Password)
 	defer annClose(c)
 	return bases.LdapAddUser(c, user)
 }
 
 func AnnUpdateUser(user *obj.User) error {
-	c := annOpen(tools.Cfg.Dest["ldap"].TokenPasswd)
+	c := annOpen(tools.Cfg.Ldap.Password)
 	defer annClose(c)
 	return bases.LdapUpdateUser(c, user)
 }
 
 func AnnCheckPassword(identifiant, password string) bool {
-	url := tools.Cfg.Dest["ldap"].BaseUrl
-	bind := tools.Cfg.Dest["ldap"].IdentAccess
-	return bases.LdapCheckPassword(url, bind, identifiant, password)
+	url := tools.Cfg.Ldap.Url
+	root := tools.Cfg.Ldap.Root
+	return bases.LdapCheckPassword(url, root, identifiant, password)
 }
 
 func annOpen(pass string) any {
-	if tools.Check(tools.Cfg.Dest["ldap"]) {
-		url := tools.Cfg.Dest["ldap"].BaseUrl
-		bind := tools.Cfg.Dest["ldap"].IdentAccess
-		conn, _ := bases.LdapOpen(url, bind, pass)
+	if tools.Check(tools.Cfg.Ldap) {
+		url := tools.Cfg.Ldap.Url
+		root := tools.Cfg.Ldap.Root
+		bind := tools.Cfg.Ldap.Bind
+		conn, _ := bases.LdapOpen(url, root, bind, pass)
 		return conn
 	}
 	return nil
